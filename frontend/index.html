@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thư viện truyện</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <section id="library" aria-labelledby="library-title">
+      <h1 id="library-title">Thư viện truyện</h1>
+      <form id="filters" role="search">
+        <label>Tên truyện hoặc tác giả
+          <input type="search" id="query" placeholder="Nhập từ khóa">
+        </label>
+        <label>Thể loại
+          <select id="genre"><option value="">Tất cả thể loại</option></select>
+        </label>
+        <button type="submit">Tìm kiếm</button>
+      </form>
+      <p id="result-count" role="status"></p>
+      <ul id="books" class="books"></ul>
+    </section>
+    <section id="detail" hidden aria-labelledby="detail-title">
+      <a href="index.html">← Về thư viện</a>
+      <h1 id="detail-title"></h1>
+      <p id="detail-meta"></p>
+    </section>
+    <template id="book-template">
+      <li><a class="book">
+        <div class="cover" aria-hidden="true"></div>
+        <div class="book-info">
+          <h2></h2>
+          <p class="author"></p>
+          <p class="genre"></p>
+        </div>
+      </a></li>
+    </template>
+  </main>
+</body>
+</html>
