@@ -3,14 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thư viện truyện</title>
+  <title>ZeroChapter · Thư viện truyện</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="script.js"></script>
 </head>
 <body>
-  <main>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="Điều hướng chính">
+      <a class="brand" href="index.html">
+        <!-- Thay dòng chữ Z bằng: <img class="brand-logo" src="assets/logo.png" alt=""> -->
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span>ZeroChapter</span>
+      </a>
+      <div class="account">
+        <span class="account-status" id="account-status">Chưa đăng nhập</span>
+        <a class="account-link" id="account-link" href="login.html">
+          <span class="account-avatar" id="account-avatar" aria-hidden="true" hidden></span>
+          <span id="account-label">Đăng nhập</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+  <main class="shell">
     <section id="library" aria-labelledby="library-title">
-      <h1 id="library-title">Thư viện truyện</h1>
+      <div class="hero">
+        <div>
+          <h1 id="library-title">Thư viện<br>ZeroChapter</h1>
+          <p>Tìm truyện theo tên, tác giả hoặc thể loại.</p>
+          <a class="action" href="#filters">Khám phá kho truyện <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span></span><span>Z</span><span></span></div>
+      </div>
+      <h2 class="section-title">Kho truyện</h2>
       <form id="filters" role="search">
         <label>Tên truyện hoặc tác giả
           <input type="search" id="query" placeholder="Nhập từ khóa">
@@ -39,5 +63,21 @@
       </a></li>
     </template>
   </main>
+  <script>
+    // TV3 gọi hàm này sau khi đã xác nhận phiên trên trang chủ.
+    // Truyền null khi chưa có phiên hoặc sau khi đăng xuất.
+    function renderHomeAccount(account) {
+      const name = typeof account?.displayName === "string" ? account.displayName.trim() : "";
+      const link = document.querySelector("#account-link");
+      const label = document.querySelector("#account-label");
+      const status = document.querySelector("#account-status");
+      const avatar = document.querySelector("#account-avatar");
+      link.href = name ? "profile.html" : "login.html";
+      label.textContent = name || "Đăng nhập";
+      status.textContent = name ? "Đã đăng nhập" : "Chưa đăng nhập";
+      avatar.hidden = !name;
+      avatar.textContent = Array.from(name)[0]?.toLocaleUpperCase("vi") || "";
+    }
+  </script>
 </body>
 </html>
