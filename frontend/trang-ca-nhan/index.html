@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="forest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO CHAPTER — Thông tin tài khoản</title>
+  <style>
+    /* =========================================================
+       3 BẢNG MÀU GIAO DIỆN:
+       1. forest  : Sáng Kem & Xanh rêu (Mặc định)
+       2. indigo  : Sáng Trắng Xanh & Tím Indigo (Tông mới thêm)
+       3. cosmic  : Tối Không Gian Đêm (Dark Mode)
+    ========================================================= */
+    :root,
+    [data-theme="forest"] {
+      --bg-page: #f3f2ee;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e8e7e1;
+      --bg-input: #f8f7f4;
+      --border-color: #dcdad1;
+      --text-primary: #182026;
+      --text-secondary: #4e5964;
+      --text-muted: #7a858e;
+      --accent: #1b4332;
+      --accent-hover: #122e22;
+      --accent-soft: rgba(27, 67, 50, 0.1);
+      --accent-text: #ffffff;
+      --badge-member-bg: #2d6a4f;
+      --badge-vip-bg: #b45309;
+      --success: #15803d;
+      --danger: #dc2626;
+      --shadow-sm: 0 2px 8px rgba(24, 32, 38, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 32, 38, 0.08);
+    }
+
+    [data-theme="indigo"] {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef2ff;
+      --bg-input: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #ffffff;
+      --badge-member-bg: #2563eb;
+      --badge-vip-bg: #d97706;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(79, 70, 229, 0.08);
+    }
+
+    [data-theme="cosmic"] {
+      --bg-page: #0b0e14;
+      --bg-surface: #131822;
+      --bg-elevated: #1b2230;
+      --bg-input: #0e131b;
+      --border-color: #232c3d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #08121e;
+      --badge-member-bg: #0284c7;
+      --badge-vip-bg: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* ================= HEADER ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 4px 6px 4px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 7px;
+      width: 32px;
+      height: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+
+    .search-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background-color: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ================= LAYOUT ================= */
+    .container {
+      max-width: 1220px;
+      margin: 28px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .profile-mini {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-lg {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid var(--border-color);
+    }
+
+    .badge-role {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background-color: var(--badge-member-bg);
+    }
+
+    .badge-role.vip {
+      background-color: var(--badge-vip-bg);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding-left: 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-header {
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .page-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted-text {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= THEME SELECTOR CARDS ================= */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-input);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .theme-option:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-option.active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .theme-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+
+    .swatch-forest {
+      background: linear-gradient(135deg, #f3f2ee 50%, #1b4332 50%);
+    }
+
+    .swatch-indigo {
+      background: linear-gradient(135deg, #f4f6fb 50%, #4f46e5 50%);
+    }
+
+    .swatch-cosmic {
+      background: linear-gradient(135deg, #0b0e14 50%, #38bdf8 50%);
+    }
+
+    /* ================= FORM & BUTTONS ================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-field {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ================= TAGS / GENRES ================= */
+    .genre-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .genre-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .genre-chip.selected {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ================= LIST ITEMS FOR OTHER TABS ================= */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .story-card {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+    }
+
+    .story-cover {
+      width: 56px;
+      height: 76px;
+      border-radius: 8px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .comment-item {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+    }
+
+    /* ================= MODAL & TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .vip-plans {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .vip-plan-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .vip-plan-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 840px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="topbar">
+    <a href="#" class="brand">
+      <div class="brand-logo">ZC</div>
+      <div class="brand-text">
+        <span class="brand-title">ZERO CHAPTER</span>
+        <span class="brand-sub">Đọc truyện &amp; nghe audio</span>
+      </div>
+    </a>
+
+    <div class="search-box">
+      <input type="text" id="globalSearchInput" placeholder="Tìm theo tên truyện, tác giả..." />
+      <button class="search-btn" id="globalSearchBtn" title="Tìm kiếm">→</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="cycleThemeBtn" title="Đổi nhanh màu giao diện">🎨</button>
+      <button class="icon-btn" id="notifBtn" title="Thông báo">
+        🔔
+        <span class="notif-badge" id="notifCount">1</span>
+      </button>
+      <div class="user-pill" id="headerUserPill">
+        <div class="avatar-circle" id="headerAvatar">H</div>
+        <span id="headerUsername">hosyhieu2202...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="card profile-mini">
+        <div class="avatar-lg" id="sidebarAvatar">H</div>
+        <div>
+          <div style="font-weight: 700; font-size: 15px;" id="sidebarUsername">hosyhieu22022007</div>
+          <span class="badge-role" id="sidebarRoleBadge">Thành viên</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 14px;">
+        <div class="nav-label">Khu vực tài khoản</div>
+        <ul class="nav-list" id="sidebarNav">
+          <li>
+            <button class="nav-item active" data-tab="account">
+              <span class="nav-item-left">👤 Thông tin tài khoản</span>
+              <span>›</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-tab="purchased">
+              <span class="nav-item-left">🛍️ Truyện đã mua</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-tab="liked-comments">
+              <span class="nav-item-left">❤️ Bình luận yêu thích</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-tab="comment-history">
+              <span class="nav-item-left">💬 Lịch sử bình luận</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-tab="my-lists">
+              <span class="nav-item-left">📑 Danh sách truyện của tôi</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-tab="requests">
+              <span class="nav-item-left">📩 Yêu cầu truyện của tôi</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main>
+      <div class="main-header">
+        <div class="eyebrow" id="pageEyebrow">TÀI KHOẢN</div>
+        <h1 class="page-title" id="pageTitle">Thông tin tài khoản</h1>
+        <p class="page-desc" id="pageDesc">Quản lý gu đọc, tên hiển thị, giao diện màu sắc và mật khẩu của bạn.</p>
+      </div>
+
+      <!-- TAB 1: THÔNG TIN TÀI KHOẢN -->
+      <section class="tab-panel active" id="tab-account">
+        <!-- Theme Picker Card -->
+        <div class="card">
+          <div class="section-title">🎨 Giao diện &amp; Bảng màu</div>
+          <p class="muted-text">Chọn phong cách màu sắc hiển thị cho không gian đọc truyện ZERO CHAPTER.</p>
+          <div class="theme-grid">
+            <button class="theme-option active" data-theme-choice="forest">
+              <span class="theme-swatch swatch-forest"></span>
+              <div>
+                <div style="font-weight: 700; font-size: 13.5px;">Kem &amp; Xanh rêu</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Dịu mắt, cổ điển</div>
+              </div>
+            </button>
+            <button class="theme-option" data-theme-choice="indigo">
+              <span class="theme-swatch swatch-indigo"></span>
+              <div>
+                <div style="font-weight: 700; font-size: 13.5px;">Trắng Sáng &amp; Indigo</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Hiện đại, thanh thoát</div>
+              </div>
+            </button>
+            <button class="theme-option" data-theme-choice="cosmic">
+              <span class="theme-swatch swatch-cosmic"></span>
+              <div>
+                <div style="font-weight: 700; font-size: 13.5px;">Tối Không Gian Đêm</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Đọc ban đêm (Dark)</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Avatar Card -->
+        <div class="card row-between">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="avatar-lg" id="mainAvatar">H</div>
+            <div>
+              <div class="section-title">Ảnh đại diện</div>
+              <p class="muted-text">Chỉ thành viên VIP còn hạn mới được đổi ảnh đại diện trên ZERO CHAPTER. Mỗi lần đổi cách nhau 7 ngày.</p>
+            </div>
+          </div>
+          <button class="btn btn-outline" id="changeAvatarBtn">Đổi ảnh</button>
+        </div>
+
+        <!-- Account Info & VIP Card -->
+        <div class="card">
+          <div class="row-between">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <div class="avatar-lg" id="cardAvatar">H</div>
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <strong style="font-size: 17px;" id="cardDisplayName">hosyhieu22022007</strong>
+                  <span class="badge-role" id="cardRoleBadge">Thành viên</span>
+                </div>
+                <div style="font-size: 13.5px; color: var(--text-secondary); margin-top: 4px;">
+                  ✉️ hosyhieu22022007@gmail.com <span style="color: var(--success); font-weight: 600;">✔ Đã xác thực</span>
+                </div>
+                <div style="font-size: 13.5px; margin-top: 4px;">
+                  👑 Hết hạn VIP: <strong id="vipExpireText">15/12/2026 (còn 0 ngày)</strong>
+                  <button type="button" id="openVipModalBtn" style="background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline; margin-left:6px;">
+                    Gia hạn VIP
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-color); margin: 18px 0;" />
+
+          <form id="profileForm" class="form-grid">
+            <div class="form-group">
+              <label for="displayNameInput">Tên hiển thị</label>
+              <input type="text" id="displayNameInput" class="input-field" value="hosyhieu22022007" required />
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary" style="width: fit-content;">Lưu tên hiển thị</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Reading Taste (Gu đọc) -->
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="section-title">🪄 Gu đọc</div>
+              <p class="muted-text">Chọn thể loại yêu thích để ZERO CHAPTER đề xuất truyện chuẩn gu cho bạn.</p>
+            </div>
+            <button class="btn btn-primary" id="saveGenresBtn">Lưu gu đọc</button>
+          </div>
+          <div class="genre-list" id="genreContainer"></div>
+        </div>
+
+        <!-- Password Card -->
+        <div class="card">
+          <div class="section-title">🔒 Đổi mật khẩu</div>
+          <form id="passwordForm" class="form-grid">
+            <div class="form-group">
+              <label for="oldPass">Mật khẩu hiện tại</label>
+              <input type="password" id="oldPass" class="input-field" placeholder="••••••••" required />
+            </div>
+            <div class="form-group">
+              <label for="newPass">Mật khẩu mới</label>
+              <input type="password" id="newPass" class="input-field" placeholder="Tối thiểu 6 ký tự" required />
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-outline" style="width: fit-content;">Cập nhật mật khẩu</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRUYỆN ĐÃ MUA -->
+      <section class="tab-panel" id="tab-purchased">
+        <div class="card">
+          <div class="section-title">🛍️ Danh sách truyện đã mua chương / trọn bộ</div>
+          <p class="muted-text" style="margin-bottom: 14px;">Các đầu truyện bạn đã mở khóa vĩnh viễn trên ZERO CHAPTER.</p>
+          <div class="item-grid" id="purchasedList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BÌNH LUẬN YÊU THÍCH -->
+      <section class="tab-panel" id="tab-liked-comments">
+        <div class="card">
+          <div class="section-title">❤️ Bình luận bạn đã thả tim</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;" id="likedCommentsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LỊCH SỬ BÌNH LUẬN -->
+      <section class="tab-panel" id="tab-comment-history">
+        <div class="card">
+          <div class="section-title">💬 Bình luận gần đây của bạn</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;" id="commentHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DANH SÁCH TRUYỆN CỦA TÔI -->
+      <section class="tab-panel" id="tab-my-lists">
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 14px;">
+            <div>
+              <div class="section-title">📑 Bộ sưu tập đề cử cá nhân</div>
+              <p class="muted-text">Tạo danh sách chia sẻ truyện hay với cộng đồng ZERO CHAPTER.</p>
+            </div>
+            <button class="btn btn-primary" id="addCustomListBtn">+ Tạo danh sách mới</button>
+          </div>
+          <div class="item-grid" id="customListsContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: YÊU CẦU TRUYỆN CỦA TÔI -->
+      <section class="tab-panel" id="tab-requests">
+        <div class="card">
+          <div class="section-title">📩 Gửi yêu cầu dịch / đăng truyện mới</div>
+          <form id="requestStoryForm" class="form-grid">
+            <div class="form-group">
+              <label for="reqTitle">Tên truyện yêu cầu</label>
+              <input type="text" id="reqTitle" class="input-field" placeholder="Ví dụ: Quỷ Bí Chi Chủ" required />
+            </div>
+            <div class="form-group">
+              <label for="reqAuthor">Tác giả / Nguồn gốc</label>
+              <input type="text" id="reqAuthor" class="input-field" placeholder="Ví dụ: Ái Tiềm Thủy Đích Ô Tặc" required />
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary" style="width: fit-content;">Gửi yêu cầu</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Trạng thái yêu cầu đã gửi</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;" id="requestHistoryList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- VIP MODAL -->
+  <div class="modal-backdrop" id="vipModal">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 style="font-size: 18px;">👑 Gia hạn gói VIP ZERO CHAPTER</h3>
+        <button id="closeVipModalBtn" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-secondary);">✕</button>
+      </div>
+      <p class="muted-text" style="margin-top: 6px;">Đọc không quảng cáo, mở khóa ảnh đại diện riêng và nghe audio chất lượng cao.</p>
+      <div class="vip-plans">
+        <button class="vip-plan-btn" data-days="30">
+          <span>Gói 1 Tháng (30 ngày)</span>
+          <span style="color: var(--accent);">49.000đ</span>
+        </button>
+        <button class="vip-plan-btn" data-days="90">
+          <span>Gói 3 Tháng (90 ngày)</span>
+          <span style="color: var(--accent);">129.000đ</span>
+        </button>
+        <button class="vip-plan-btn" data-days="365">
+          <span>Gói 1 Năm (365 ngày)</span>
+          <span style="color: var(--accent);">449.000đ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- TÁCH LOGIC XỬ LÝ TRANG CÁ NHÂN SANG FILE PROFILE.JS -->
+  <script src="profile.js"></script>
+</body>
+</html>
