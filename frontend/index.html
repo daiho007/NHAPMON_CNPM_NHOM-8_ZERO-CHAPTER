@@ -3,20 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZeroChapter · Thư viện truyện</title>
-  <link rel="stylesheet" href="style.css">
+  <title>ZeroChapter – Đọc truyện chữ online theo thể loại</title>
+<meta name="description" content="Tìm truyện theo tên, tác giả và thể loại. Khám phá truyện mới cập nhật, mới đăng, đã hoàn thành và lưu truyện yêu thích trên ZeroChapter.">
+<meta property="og:title" content="ZeroChapter – Thư viện truyện chữ">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
   <script defer src="script.js"></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="shell nav" aria-label="Điều hướng chính">
       <a class="brand" href="index.html">
-        <!-- Thay dòng chữ Z bằng: <img class="brand-logo" src="assets/logo.png" alt=""> -->
-        <span class="brand-mark" aria-hidden="true">Z</span>
-        <span>ZeroChapter</span>
+        <!-- Đổi logo tại src bên dưới và href của rel="icon" trong head -->
+        <img width="40" height="40" src="logo.svg" alt=""><span>ZeroChapter</span>
       </a>
-      <div class="account">
-        <span class="account-status" id="account-status">Chưa đăng nhập</span>
+      <a href="#library">Kho truyện</a><a href="profile.html">Trang cá nhân</a>
+<a class="heart" href="#fav" aria-label="Truyện yêu thích" title="Truyện yêu thích"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 21 3.8 13C-3 5 7-1 12 6 17-1 27 5 20.2 13Z"/></svg></a>
+<div id="searchBox">
+<button type="button" id="toggleSearch" aria-label="Tìm kiếm" aria-controls="searchForm" aria-expanded="false"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+<form id="searchForm" role="search" action="index.html#results" hidden>
+<input type="search" name="q" id="query" placeholder="Tìm tên truyện, tác giả…" aria-label="Tên truyện hoặc tác giả" autocomplete="off">
+<button>Tìm</button><div id="matches" aria-live="polite"></div></form></div>
+<button id="theme" aria-label="Chế độ tối">☾</button><div class="account">
+<span class="account-status" id="account-status">Chưa đăng nhập</span>
         <a class="account-link" id="account-link" href="login.html">
           <span class="account-avatar" id="account-avatar" aria-hidden="true" hidden></span>
           <span id="account-label">Đăng nhập</span>
@@ -28,42 +39,22 @@
     <section id="library" aria-labelledby="library-title">
       <div class="hero">
         <div>
-          <h1 id="library-title">Thư viện<br>ZeroChapter</h1>
-          <p>Tìm truyện theo tên, tác giả hoặc thể loại.</p>
-          <a class="action" href="#filters">Khám phá kho truyện <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-art" aria-hidden="true"><span></span><span>Z</span><span></span></div>
-      </div>
-      <h2 class="section-title">Kho truyện</h2>
-      <form id="filters" role="search">
-        <label>Tên truyện hoặc tác giả
-          <input type="search" id="query" placeholder="Nhập từ khóa">
-        </label>
-        <label>Thể loại
-          <select id="genre"><option value="">Tất cả thể loại</option></select>
-        </label>
-        <button type="submit">Tìm kiếm</button>
-      </form>
-      <p id="result-count" role="status"></p>
-      <ul id="books" class="books"></ul>
-    </section>
-    <section id="detail" hidden aria-labelledby="detail-title">
-      <a href="index.html">← Về thư viện</a>
-      <h1 id="detail-title"></h1>
-      <p id="detail-meta"></p>
-    </section>
-    <template id="book-template">
-      <li><a class="book">
-        <div class="cover" aria-hidden="true"></div>
-        <div class="book-info">
-          <h2></h2>
-          <p class="author"></p>
-          <p class="genre"></p>
-        </div>
-      </a></li>
-    </template>
-  </main>
-  <script>
+          <small>✦　ZEROCHAPTER</small><h1 id="library-title">Thư viện truyện chữ</h1>
+<p>Từ giang hồ kiếm hiệp đến những chuyện tình hiện đại.</p>
+<a class="action" href="#filters">Khám phá kho truyện　↓</a></div></div>
+<div id="filters"><h2 class="section-title">Kho truyện</h2>
+<select id="genre" aria-label="Thể loại"><option value="">Tất cả thể loại</option></select></div>
+<div id="tabs"><button>Mới cập nhật</button><button>Mới đăng</button><button>Yêu thích</button><button>Hoàn thành</button></div>
+<a id="clear" hidden href="index.html#library">Xóa tìm kiếm</a><p id="result-count" role="status"></p><ul id="books"></ul></section>
+<section id="detail" hidden><a href="index.html">← Về thư viện</a><h1 id="detail-title"></h1><p id="detail-meta"></p><p id="intro"></p></section>
+</main>
+<footer><div class="shell">
+<div><strong>© 2026 ZeroChapter</strong><p>Thư viện truyện chữ tiếng Việt</p></div>
+<div><strong>Khám phá</strong><a href="#library">Kho truyện</a><a href="#full">Truyện hoàn thành</a></div>
+<div><strong>Tài khoản</strong><a href="profile.html">Trang cá nhân</a><a href="#fav">Yêu thích</a></div>
+<div><strong>Liên hệ</strong><p>Góp ý, báo lỗi và bản quyền</p><a href="mailto:contact@zerochapter.example">contact@zerochapter.example</a></div>
+</div></footer>
+<script>
     // TV3 gọi hàm này sau khi đã xác nhận phiên trên trang chủ.
     // Truyền null khi chưa có phiên hoặc sau khi đăng xuất.
     function renderHomeAccount(account) {
