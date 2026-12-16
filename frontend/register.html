@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - ZeroChapter</title>
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-box">
+
+            <h1>ZeroChapter</h1>
+            <p class="subtitle">Tạo tài khoản để khám phá thế giới truyện!</p>
+
+            <form id="registerForm">
+
+                <label for="registerName">Họ và tên</label>
+                <input type="text" id="registerName"
+                       placeholder="Nhập họ và tên"
+                       autocomplete="name" required>
+
+                <label for="registerEmail">Email</label>
+                <input type="email" id="registerEmail"
+                       placeholder="Nhập email của bạn"
+                       autocomplete="email" required>
+
+                <label for="registerPassword">Mật khẩu</label>
+                <input type="password" id="registerPassword"
+                       placeholder="Tối thiểu 8 ký tự"
+                       autocomplete="new-password" required>
+
+                <label for="confirmPassword">Xác nhận mật khẩu</label>
+                <input type="password" id="confirmPassword"
+                       placeholder="Nhập lại mật khẩu"
+                       autocomplete="new-password" required>
+
+                <p id="registerMessage" role="status"></p>
+
+                <button type="submit">Đăng ký</button>
+
+            </form>
+
+            <p class="switch-page">
+                Đã có tài khoản?
+                <a href="login.html">Đăng nhập ngay</a>
+            </p>
+
+            <a href="index.html" class="back-home">
+                ← Về trang chủ
+            </a>
+
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>
