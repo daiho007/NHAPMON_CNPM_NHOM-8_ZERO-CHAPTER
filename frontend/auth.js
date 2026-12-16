@@ -1,11 +1,57 @@
 
-// TV3 - Chức năng đăng ký tài khoản ZeroChapter
+// TV3 - Đăng ký và đăng nhập ZeroChapter
 // Phiên bản thử nghiệm Frontend
+
+const USERS_KEY = "zerochapter_demo_users";
+const SESSION_KEY = "zerochapter_current_user";
+
+// Lấy danh sách tài khoản
+function getUsers() {
+    return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+}
+
+// Băm mật khẩu thử nghiệm
+async function hashPassword(password, salt) {
+    const encoder = new TextEncoder();
+
+    const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+    );
+
+    const hash = await crypto.subtle.deriveBits(
+        {
+            name: "PBKDF2",
+            salt: encoder.encode(salt),
+            iterations: 600000,
+            hash: "SHA-256"
+        },
+        key,
+        256
+    );
+
+    return Array.from(new Uint8Array(hash))
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+}
+
+// Hiển thị thông báo
+function showMessage(element, text, type) {
+    element.textContent = text;
+    element.className = type;
+}
+
+// ==========================
+// CHỨC NĂNG ĐĂNG KÝ
+// ==========================
 
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
-    registerForm.addEventListener("submit", function (event) {
+    registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         const name = document.getElementById("registerName").value.trim();
@@ -19,70 +65,64 @@ if (registerForm) {
 
         const message = document.getElementById("registerMessage");
 
-        function showMessage(text, type) {
-            message.textContent = text;
-            message.className = type;
-        }
-
-        // Kiểm tra họ tên
         if (name.length < 2) {
-            showMessage("Vui lòng nhập họ tên hợp lệ!", "error");
+            showMessage(message, "Vui lòng nhập họ tên hợp lệ!", "error");
             return;
         }
 
-        // Kiểm tra email
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
-            showMessage("Email không hợp lệ!", "error");
+            showMessage(message, "Email không hợp lệ!", "error");
             return;
         }
 
-        // Kiểm tra mật khẩu
         if (password.length < 8) {
-            showMessage("Mật khẩu phải có ít nhất 8 ký tự!", "error");
+            showMessage(message, "Mật khẩu phải có ít nhất 8 ký tự!", "error");
             return;
         }
 
-        // Kiểm tra xác nhận mật khẩu
         if (password !== confirmPassword) {
-            showMessage("Mật khẩu xác nhận không khớp!", "error");
+            showMessage(message, "Mật khẩu xác nhận không khớp!", "error");
             return;
         }
+
+        const button = registerForm.querySelector("button");
+        button.disabled = true;
 
         try {
-            // Lấy danh sách tài khoản thử nghiệm
-            const users = JSON.parse(
-                localStorage.getItem("zerochapter_demo_users") || "[]"
-            );
+            const salt = crypto.randomUUID();
+            const passwordHash = await hashPassword(password, salt);
 
-            // Kiểm tra email đã tồn tại
+            const users = getUsers();
+
             const existingUser = users.find(
                 user => user.email === email
             );
 
             if (existingUser) {
-                showMessage("Email này đã được đăng ký!", "error");
+                showMessage(message, "Email này đã được đăng ký!", "error");
                 return;
             }
 
-            // Tạo hồ sơ tài khoản thử nghiệm
             const newUser = {
                 userId: crypto.randomUUID(),
                 name: name,
                 email: email,
+                salt: salt,
+                passwordHash: passwordHash,
                 role: "member"
             };
 
             users.push(newUser);
 
-            // Lưu hồ sơ thử nghiệm, không lưu mật khẩu
             localStorage.setItem(
-                "zerochapter_demo_users",
+                USERS_KEY,
                 JSON.stringify(users)
             );
 
             showMessage(
+                message,
                 "Đăng ký thử nghiệm thành công!",
                 "success"
             );
@@ -90,10 +130,104 @@ if (registerForm) {
             registerForm.reset();
 
         } catch (error) {
+            showMessage(message, "Không thể đăng ký tài khoản!", "error");
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
+// ==========================
+// CHỨC NĂNG ĐĂNG NHẬP
+// ==========================
+
+const loginForm = document.getElementById("loginForm");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const email = document.getElementById("loginEmail")
+            .value.trim().toLowerCase();
+
+        const password = document.getElementById("loginPassword").value;
+
+        const message = document.getElementById("loginMessage");
+
+        const button = loginForm.querySelector("button");
+        button.disabled = true;
+
+        try {
+            const users = getUsers();
+
+            const user = users.find(
+                item => item.email === email
+            );
+
+            if (!user) {
+                showMessage(
+                    message,
+                    "Email hoặc mật khẩu không chính xác!",
+                    "error"
+                );
+                return;
+            }
+
+            if (!user.passwordHash || !user.salt) {
+                showMessage(
+                    message,
+                    "Tài khoản thử nghiệm cũ. Vui lòng đăng ký bằng email mới!",
+                    "error"
+                );
+                return;
+            }
+
+            const passwordHash = await hashPassword(
+                password,
+                user.salt
+            );
+
+            if (passwordHash !== user.passwordHash) {
+                showMessage(
+                    message,
+                    "Email hoặc mật khẩu không chính xác!",
+                    "error"
+                );
+                return;
+            }
+
+            const currentUser = {
+                userId: user.userId,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            };
+
+            sessionStorage.setItem(
+                SESSION_KEY,
+                JSON.stringify(currentUser)
+            );
+
             showMessage(
-                "Không thể lưu tài khoản. Vui lòng thử lại!",
+                message,
+                "Đăng nhập thử nghiệm thành công!",
+                "success"
+            );
+
+            loginForm.reset();
+
+            setTimeout(function () {
+                window.location.href = "index.html";
+            }, 1500);
+
+        } catch (error) {
+            showMessage(
+                message,
+                "Đã xảy ra lỗi khi đăng nhập!",
                 "error"
             );
+        } finally {
+            button.disabled = false;
         }
     });
 }
