@@ -138,3 +138,19 @@ body {
 .back-home:hover {
     text-decoration: underline;
 }
+
+
+/* TV3 - Thông báo đăng nhập */
+
+#loginMessage.error {
+    color: #dc2626;
+}
+
+#loginMessage.success {
+    color: #16a34a;
+}
+
+.auth-box button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
