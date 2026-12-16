@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Quản Trị Truyện & Chương (TV6)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- Thanh điều hướng & Giả lập vai trò -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-amber-400">HỆ THỐNG QUẢN TRỊ TRUYỆN (DHH)</h1>
+        <p class="text-xs text-slate-400">Quản lý kho truyện, chương và phân loại thể loại</p>
+      </div>
+
+      <!-- Bộ chuyển đổi vai trò giả lập -->
+      <div class="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
+        <span class="text-sm text-slate-300">Vai trò hiện tại:</span>
+        <select id="roleSwitcher" class="bg-slate-700 text-white text-sm font-semibold px-3 py-1.5 rounded border border-slate-600 focus:outline-none focus:border-amber-400">
+          <option value="admin">admin (Toàn quyền quản trị)</option>
+          <option value="member">member (Chỉ xem - Test chặn Server)</option>
+        </select>
+        <span id="roleBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          ADMIN
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Khu vực thông báo (Toast) -->
+  <div id="alertBox" class="max-w-7xl mx-auto px-4 mt-4 hidden">
+    <div id="alertContent" class="p-4 rounded-lg border font-medium text-sm flex justify-between items-center"></div>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- CỘT TRÁI: QUẢN LÝ TRUYỆN & GÁN THỂ LOẠI -->
+    <section class="lg:col-span-6 space-y-6">
+      <!-- Form Thêm / Sửa Truyện -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 id="storyFormTitle" class="text-lg font-bold text-slate-800">+ Thêm Truyện Mới</h2>
+          <button type="button" id="cancelEditStoryBtn" onclick="resetStoryForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 underline">
+            Hủy chỉnh sửa
+          </button>
+        </div>
+
+        <form id="storyForm" class="space-y-4" novalidate>
+          <input type="hidden" id="storyId" />
+
+          <div>
+            <label class="block text-sm font-semibold mb-1">Tên truyện <span class="text-red-500">*</span></label>
+            <input type="text" id="storyTitle" placeholder="Nhập tên truyện..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <p id="errStoryTitle" class="text-red-600 text-xs mt-1 hidden">Vui lòng nhập tên truyện.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-1">Tác giả <span class="text-red-500">*</span></label>
+            <input type="text" id="storyAuthor" placeholder="Nhập tên tác giả..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <p id="errStoryAuthor" class="text-red-600 text-xs mt-1 hidden">Vui lòng nhập tên tác giả.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-1">Gán thể loại <span class="text-red-500">*</span></label>
+            <div id="genreCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <!-- Render bằng JS -->
+            </div>
+            <p id="errStoryGenres" class="text-red-600 text-xs mt-1 hidden">Vui lòng chọn ít nhất 1 thể loại.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-1">Mô tả tóm tắt</label>
+            <textarea id="storyDesc" rows="2" placeholder="Giới thiệu nội dung truyện..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <button type="submit" id="saveStoryBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition">
+            Lưu Truyện
+          </button>
+        </form>
+      </div>
+
+      <!-- Danh sách Truyện -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Danh Sách Truyện</h2>
+        <div id="storyList" class="space-y-3">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: QUẢN LÝ CHƯƠNG CỦA TRUYỆN ĐANG CHỌN -->
+    <section class="lg:col-span-6 space-y-6">
+      <div id="chapterPanel" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="border-b border-slate-200 pb-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Quản lý nội dung</span>
+          <h2 id="selectedStoryHeading" class="text-lg font-bold text-slate-800 mt-0.5">
+            Chọn một truyện bên trái để quản lý chương
+          </h2>
+        </div>
+
+        <!-- Form Thêm / Sửa Chương -->
+        <form id="chapterForm" class="space-y-4 hidden" novalidate>
+          <div class="flex justify-between items-center">
+            <h3 id="chapterFormTitle" class="text-sm font-bold text-slate-700">+ Thêm Chương Mới</h3>
+            <button type="button" id="cancelEditChapterBtn" onclick="resetChapterForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 underline">
+              Hủy sửa chương
+            </button>
+          </div>
+
+          <input type="hidden" id="chapterId" />
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Số chương <span class="text-red-500">*</span></label>
+              <input type="number" id="chapterNumber" min="1" placeholder="VD: 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500" />
+              <p id="errChapterNum" class="text-red-600 text-xs mt-1 hidden">Số chương > 0.</p>
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold mb-1">Tiêu đề chương <span class="text-red-500">*</span></label>
+              <input type="text" id="chapterTitle" placeholder="VD: Khởi đầu mới" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500" />
+              <p id="errChapterTitle" class="text-red-600 text-xs mt-1 hidden">Nhập tiêu đề chương.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nội dung chương <span class="text-red-500">*</span></label>
+            <textarea id="chapterContent" rows="4" placeholder="Nhập nội dung chi tiết của chương..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500"></textarea>
+            <p id="errChapterContent" class="text-red-600 text-xs mt-1 hidden">Nội dung chương không được để trống.</p>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-sm transition">
+            Lưu Chương
+          </button>
+        </form>
+
+        <!-- Danh sách Chương -->
+        <div id="chapterListWrapper" class="mt-6 hidden">
+          <h3 class="text-sm font-bold text-slate-700 mb-3">Danh Sách Các Chương</h3>
+          <div id="chapterList" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let allGenres = [];
+    let allStories = [];
+    let selectedStoryId = null;
+
+    // Lấy vai trò hiện tại từ dropdown giả lập
+    function getCurrentRole() {
+      return document.getElementById('roleSwitcher').value;
+    }
+
+    // Hiển thị thông báo
+    function showAlert(message, type = 'success') {
+      const box = document.getElementById('alertBox');
+      const content = document.getElementById('alertContent');
+      box.classList.remove('hidden');
+
+      if (type === 'error') {
+        content.className = 'p-4 rounded-lg border font-medium text-sm bg-red-50 border-red-300 text-red-800 flex justify-between items-center';
+      } else {
+        content.className = 'p-4 rounded-lg border font-medium text-sm bg-emerald-50 border-emerald-300 text-emerald-800 flex justify-between items-center';
+      }
+
+      content.innerHTML = `
+        <span>${message}</span>
+        <button onclick="document.getElementById('alertBox').classList.add('hidden')" class="font-bold ml-4">✕</button>
+      `;
+    }
+
+    // Cập nhật giao diện khi đổi vai trò giả lập
+    document.getElementById('roleSwitcher').addEventListener('change', (e) => {
+      const badge = document.getElementById('roleBadge');
+      if (e.target.value === 'admin') {
+        badge.textContent = 'ADMIN';
+        badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        showAlert('Đã chuyển sang vai trò ADMIN: Có toàn quyền Thêm/Sửa/Xóa.', 'success');
+      } else {
+        badge.textContent = 'MEMBER';
+        badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        showAlert('Đã chuyển sang vai trò MEMBER: Nếu thử Thêm/Sửa/Xóa, máy chủ sẽ chặn với lỗi 403!', 'error');
+      }
+    });
+
+    // Helper gọi API kèm header phân quyền
+    async function apiRequest(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-user-role': getCurrentRole(),
+        ...(options.headers || {})
+      };
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Có lỗi xảy ra từ máy chủ');
+      }
+      return data;
+    }
+
+    // Khởi tạo dữ liệu ban đầu
+    async function init() {
+      const genreRes = await apiRequest('/api/genres');
+      allGenres = genreRes.data;
+      renderGenreCheckboxes();
+      await loadStories();
+    }
+
+    function renderGenreCheckboxes() {
+      const container = document.getElementById('genreCheckboxes');
+      container.innerHTML = allGenres.map(g => `
+        <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <input type="checkbox" name="genres" value="${g.id}" class="rounded text-indigo-600 focus:ring-indigo-500" />
+          <span>${g.name}</span>
+        </label>
+      `).join('');
+    }
+
+    async function loadStories() {
+      const res = await apiRequest('/api/stories');
+      allStories = res.data;
+      renderStoryList();
+    }
+
+    function renderStoryList() {
+      const list = document.getElementById('storyList');
+      if (allStories.length === 0) {
+        list.innerHTML = '<p class="text-sm text-slate-500 italic">Chưa có truyện nào trong kho dữ liệu.</p>';
+        return;
+      }
+
+      list.innerHTML = allStories.map(story => {
+        const isSelected = story.id === selectedStoryId;
+        const genreTags = story.genres.map(gId => {
+          const found = allGenres.find(g => g.id === gId);
+          return `<span class="px-2 py-0.5 text-[11px] bg-indigo-50 text-indigo-700 rounded border border-indigo-200">${found ? found.name : gId}</span>`;
+        }).join(' ');
+
+        return `
+          <div class="p-4 rounded-lg border transition ${isSelected ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 hover:border-slate-300'}">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900">${story.title}</h3>
+                <p class="text-xs text-slate-500">Tác giả: <span class="font-medium text-slate-700">${story.author}</span> • ${story.chapterCount} chương</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="selectStoryForChapters(${story.id})" class="px-2.5 py-1 text-xs font-semibold bg-slate-800 text-white rounded hover:bg-slate-700">
+                  Chương
+                </button>
+                <button onclick="editStory(${story.id})" class="px-2.5 py-1 text-xs font-semibold bg-amber-100 text-amber-800 rounded hover:bg-amber-200">
+                  Sửa
+                </button>
+                <button onclick="deleteStory(${story.id}, '${story.title.replace(/'/g, "\\'")}')" class="px-2.5 py-1 text-xs font-semibold bg-red-100 text-red-700 rounded hover:bg-red-200">
+                  Xóa
+                </button>
+              </div>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1">${genreTags}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Xử lý Submit Form Truyện (Thêm / Sửa)
+    document.getElementById('storyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('storyId').value;
+      const title = document.getElementById('storyTitle').value.trim();
+      const author = document.getElementById('storyAuthor').value.trim();
+      const description = document.getElementById('storyDesc').value.trim();
+      const checkedGenres = Array.from(document.querySelectorAll('input[name="genres"]:checked')).map(cb => cb.value);
+
+      // Validation phía Client
+      let isValid = true;
+      document.getElementById('errStoryTitle').classList.toggle('hidden', !!title);
+      if (!title) isValid = false;
+
+      document.getElementById('errStoryAuthor').classList.toggle('hidden', !!author);
+      if (!author) isValid = false;
+
+      document.getElementById('errStoryGenres').classList.toggle('hidden', checkedGenres.length > 0);
+      if (checkedGenres.length === 0) isValid = false;
+
+      if (!isValid) return;
+
+      try {
+        if (id) {
+          const res = await apiRequest(`/api/stories/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ title, author, description, genres: checkedGenres })
+          });
+          showAlert(res.message, 'success');
+        } else {
+          const res = await apiRequest('/api/stories', {
+            method: 'POST',
+            body: JSON.stringify({ title, author, description, genres: checkedGenres })
+          });
+          showAlert(res.message, 'success');
+        }
+        resetStoryForm();
+        await loadStories();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+
+    function editStory(id) {
+      const story = allStories.find(s => s.id === id);
+      if (!story) return;
+
+      document.getElementById('storyId').value = story.id;
+      document.getElementById('storyTitle').value = story.title;
+      document.getElementById('storyAuthor').value = story.author;
+      document.getElementById('storyDesc').value = story.description;
+      document.getElementById('storyFormTitle').textContent = `✎ Sửa Truyện: ${story.title}`;
+      document.getElementById('cancelEditStoryBtn').classList.remove('hidden');
+
+      document.querySelectorAll('input[name="genres"]').forEach(cb => {
+        cb.checked = story.genres.includes(cb.value);
+      });
+    }
+
+    function resetStoryForm() {
+      document.getElementById('storyForm').reset();
+      document.getElementById('storyId').value = '';
+      document.getElementById('storyFormTitle').textContent = '+ Thêm Truyện Mới';
+      document.getElementById('cancelEditStoryBtn').classList.add('hidden');
+      ['errStoryTitle', 'errStoryAuthor', 'errStoryGenres'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    async function deleteStory(id, title) {
+      // Yêu cầu xác nhận trước khi xóa
+      const confirmed = window.confirm(`CẢNH BÁO: Bạn có chắc chắn muốn xóa truyện "${title}" và toàn bộ các chương của truyện này không?`);
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest(`/api/stories/${id}`, { method: 'DELETE' });
+        showAlert(res.message, 'success');
+        if (selectedStoryId === id) {
+          selectedStoryId = null;
+          document.getElementById('chapterForm').classList.add('hidden');
+          document.getElementById('chapterListWrapper').classList.add('hidden');
+          document.getElementById('selectedStoryHeading').textContent = 'Chọn một truyện bên trái để quản lý chương';
+        }
+        await loadStories();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // QUẢN LÝ CHƯƠNG
+    // ==========================================
+    async function selectStoryForChapters(storyId) {
+      selectedStoryId = storyId;
+      const story = allStories.find(s => s.id === storyId);
+      document.getElementById('selectedStoryHeading').textContent = `Truyện: ${story.title}`;
+      document.getElementById('chapterForm').classList.remove('hidden');
+      document.getElementById('chapterListWrapper').classList.remove('hidden');
+      resetChapterForm();
+      renderStoryList();
+      await loadChapters(storyId);
+    }
+
+    let currentChapters = [];
+    async function loadChapters(storyId) {
+      const res = await apiRequest(`/api/stories/${storyId}/chapters`);
+      currentChapters = res.data;
+      const list = document.getElementById('chapterList');
+
+      if (currentChapters.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-500 italic">Truyện này chưa có chương nào.</p>';
+        return;
+      }
+
+      list.innerHTML = currentChapters.map(ch => `
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center gap-2">
+          <div>
+            <p class="text-sm font-bold text-slate-800">Chương ${ch.chapterNumber}: ${ch.title}</p>
+            <p class="text-xs text-slate-500 line-clamp-1">${ch.content}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editChapter(${ch.id})" class="px-2 py-1 text-xs font-semibold bg-amber-100 text-amber-800 rounded hover:bg-amber-200">
+              Sửa
+            </button>
+            <button onclick="deleteChapter(${ch.id}, ${ch.chapterNumber})" class="px-2 py-1 text-xs font-semibold bg-red-100 text-red-700 rounded hover:bg-red-200">
+              Xóa
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('chapterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedStoryId) return;
+
+      const id = document.getElementById('chapterId').value;
+      const chapterNumber = Number(document.getElementById('chapterNumber').value);
+      const title = document.getElementById('chapterTitle').value.trim();
+      const content = document.getElementById('chapterContent').value.trim();
+
+      let isValid = true;
+      document.getElementById('errChapterNum').classList.toggle('hidden', chapterNumber > 0);
+      if (chapterNumber <= 0) isValid = false;
+
+      document.getElementById('errChapterTitle').classList.toggle('hidden', !!title);
+      if (!title) isValid = false;
+
+      document.getElementById('errChapterContent').classList.toggle('hidden', !!content);
+      if (!content) isValid = false;
+
+      if (!isValid) return;
+
+      try {
+        if (id) {
+          const res = await apiRequest(`/api/chapters/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ chapterNumber, title, content })
+          });
+          showAlert(res.message, 'success');
+        } else {
+          const res = await apiRequest(`/api/stories/${selectedStoryId}/chapters`, {
+            method: 'POST',
+            body: JSON.stringify({ chapterNumber, title, content })
+          });
+          showAlert(res.message, 'success');
+        }
+        resetChapterForm();
+        await loadChapters(selectedStoryId);
+        await loadStories();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+
+    function editChapter(id) {
+      const ch = currentChapters.find(c => c.id === id);
+      if (!ch) return;
+
+      document.getElementById('chapterId').value = ch.id;
+      document.getElementById('chapterNumber').value = ch.chapterNumber;
+      document.getElementById('chapterTitle').value = ch.title;
+      document.getElementById('chapterContent').value = ch.content;
+      document.getElementById('chapterFormTitle').textContent = `✎ Sửa Chương ${ch.chapterNumber}`;
+      document.getElementById('cancelEditChapterBtn').classList.remove('hidden');
+    }
+
+    function resetChapterForm() {
+      document.getElementById('chapterForm').reset();
+      document.getElementById('chapterId').value = '';
+      document.getElementById('chapterFormTitle').textContent = '+ Thêm Chương Mới';
+      document.getElementById('cancelEditChapterBtn').classList.add('hidden');
+      ['errChapterNum', 'errChapterTitle', 'errChapterContent'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    async function deleteChapter(id, chapterNumber) {
+      const confirmed = window.confirm(`Bạn có chắc chắn muốn xóa Chương ${chapterNumber} không?`);
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest(`/api/chapters/${id}`, { method: 'DELETE' });
+        showAlert(res.message, 'success');
+        await loadChapters(selectedStoryId);
+        await loadStories();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
