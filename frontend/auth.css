@@ -14,6 +14,7 @@ body {
 
 /* Khung đăng nhập */
 .auth-container {
+
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -115,4 +116,25 @@ body {
     .auth-box {
         padding: 30px 22px;
     }
+}
+
+
+/* TV3 - Thông báo đăng ký tài khoản */
+#registerMessage {
+    margin-bottom: 15px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#registerMessage.error {
+    color: #dc2626;
+}
+
+#registerMessage.success {
+    color: #16a34a;
+}
+
+.switch-page a:hover,
+.back-home:hover {
+    text-decoration: underline;
 }
