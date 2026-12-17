@@ -3,9 +3,25 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Trạng thái dữ liệu người dùng
+  // TV3 - Đọc thông tin tài khoản đăng nhập thử nghiệm
+  let currentUser = null;
+
+  try {
+    currentUser = JSON.parse(
+      sessionStorage.getItem("zerochapter_current_user")
+    );
+  } catch {
+    currentUser = null;
+  }  // 1. Trạng thái dữ liệu người dùng
+   const accountEmail = document.getElementById("accountEmail");
+
+  if (accountEmail) {
+    accountEmail.textContent =
+      currentUser?.email || "Chưa có thông tin email";
+  }
+
   const state = {
-    displayName: "hosyhieu22022007",
+    displayName: currentUser?.name || "Khách",
     isVip: false,
     vipDaysRemaining: 0,
     vipExpireDate: "15/12/2026",
@@ -171,13 +187,20 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById(id).textContent = initial;
     });
   }
-
+  syncUserDisplay();
+  document.getElementById("displayNameInput").value = state.displayName;
   document.getElementById("profileForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const newName = document.getElementById("displayNameInput").value.trim();
     if (!newName) return;
     state.displayName = newName;
-    syncUserDisplay();
+    if (currentUser) {
+      currentUser.name = newName;
+      sessionStorage.setItem(
+        "zerochapter_current_user",
+        JSON.stringify(currentUser)
+      );
+    }    syncUserDisplay();
     showToast("Đã lưu tên hiển thị mới!");
   });
 
