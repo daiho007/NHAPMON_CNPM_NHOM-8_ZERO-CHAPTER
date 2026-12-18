@@ -50,7 +50,7 @@ const state = {
     isVip: false,
     vipDaysRemaining: 0,
     vipExpireDate: "15/12/2026",
-    theme: localStorage.getItem("zc_theme") || "forest",
+    theme: zcAppearance.current(),
     selectedGenres: ["Phiêu lưu", "Giả tưởng", "Trinh thám"],
     allGenres: [
       "Phiêu lưu",
@@ -134,17 +134,18 @@ const state = {
   }
 
   // 3. Quản lý Giao diện màu sắc (3 Theme: forest, indigo, cosmic)
-  function applyTheme(themeName) {
+  function applyTheme(themeName,save=true) {
     state.theme = themeName;
-    document.documentElement.setAttribute("data-theme", themeName);
-    localStorage.setItem("zc_theme", themeName);
+    zcAppearance.apply(themeName,save);
 
     document.querySelectorAll(".theme-option").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.themeChoice === themeName);
     });
   }
 
-  applyTheme(state.theme);
+  applyTheme(state.theme,false);
+  window.addEventListener("storage",()=>applyTheme(zcAppearance.current(),false));
+  window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 
   document.querySelectorAll(".theme-option").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -200,7 +201,7 @@ const state = {
 
   // 5. Đồng bộ tên hiển thị & Avatar
   function syncUserDisplay() {
-    const name = state.displayName.trim() || "hosyhieu22022007";
+    const name = state.displayName.trim() || "Khách";
     const initial = name.charAt(0).toUpperCase();
     const shortName = name.length > 13 ? name.slice(0, 12) + "..." : name;
 
@@ -214,10 +215,27 @@ const state = {
   }
   syncUserDisplay();
   document.getElementById("displayNameInput").value = state.displayName;
-  document.getElementById("profileForm").addEventListener("submit", (e) => {
+  document.getElementById("profileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const newName = document.getElementById("displayNameInput").value.trim();
     if (!newName) return;
+    if (!currentUser) return showToast("Hãy đăng nhập từ trang chủ trước.");
+    try {
+      if (currentUser.source === "api") {
+        const res = await fetch("/api/profile", {
+          method:"PUT", credentials:"include",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name:newName})
+        });
+        if (!res.ok) throw Error();
+      } else {
+        const users=JSON.parse(localStorage.getItem("zerochapter_demo_users")||"[]");
+        const user=users.find(u=>u.userId===currentUser.userId);
+        if (!user) throw Error();
+        user.name=newName;
+        localStorage.setItem("zerochapter_demo_users",JSON.stringify(users));
+      }
+    } catch {return showToast("Không lưu được tên. Vui lòng đăng nhập lại.");}
     state.displayName = newName;
     if (currentUser) {
       currentUser.name = newName;
@@ -419,8 +437,11 @@ const state = {
     showToast("Bạn có 1 thông báo: Chào mừng đến với ZERO CHAPTER!");
   });
 
-  document.getElementById("globalSearchBtn").addEventListener("click", () => {
-    const kw = document.getElementById("globalSearchInput").value.trim();
-    showToast(kw ? `Đang tìm kiếm "${kw}" trên ZERO CHAPTER...` : "Nhập tên truyện hoặc tác giả để tìm.");
-  });
+  const search=document.getElementById("globalSearchInput");
+  function findStories(){
+    const q=search.value.trim();
+    location.assign("../giaodien/index.html"+(q?"?q="+encodeURIComponent(q)+"#results":"#library"));
+  }
+  document.getElementById("globalSearchBtn").addEventListener("click",findStories);
+  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)findStories()});
 });
