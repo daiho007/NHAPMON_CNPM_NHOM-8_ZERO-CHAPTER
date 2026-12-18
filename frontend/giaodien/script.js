@@ -128,8 +128,18 @@ function theme(d){
  $('#theme').textContent=d?'☀':'☾'
  $('#theme').setAttribute('aria-pressed',d)
 }
-theme(localStorage.zcTheme?localStorage.zcTheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches)
-$('#theme').onclick=()=>{const d=!document.body.classList.contains('dark');localStorage.zcTheme=d?'dark':'light';theme(d)}
+function refreshAppearance(){
+ const name=zcAppearance.current()
+ zcAppearance.apply(name,false)
+ theme(name==='cosmic')
+}
+refreshAppearance()
+$('#theme').onclick=()=>{
+ const light=localStorage.getItem('zcLightTheme')==='indigo'?'indigo':'forest'
+ zcAppearance.apply(zcAppearance.current()==='cosmic'?light:'cosmic')
+ refreshAppearance()
+}
+window.addEventListener('storage',refreshAppearance)
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
 const base=new URL($('meta[name="api-base"]').content.replace(/\/?$/, '/'),location.href)
 const pageSize=24
@@ -291,7 +301,7 @@ function route(){
   return
  }
  mode=location.hash==='#fav'?2:location.hash==='#full'?3:0
- term=location.hash==='#results'?(new URLSearchParams(location.search).get('q')||'').trim():''
+ term=(!location.hash||location.hash==='#results')?(new URLSearchParams(location.search).get('q')||'').trim():''
  q.value=term;genre.value='';$('#clear').hidden=!term
  $('.section-title').textContent=term?'Kết quả cho “'+term+'”':'Kho truyện'
  suggest();draw()

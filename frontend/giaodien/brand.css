@@ -1,0 +1,18 @@
+/* Logo PNG gốc có lề trắng rộng. Chỉ hiển thị phần chữ trong thanh điều hướng. */
+header .brand.zc-logo {
+ display:block;position:relative;overflow:hidden;flex:none;
+ width:128px;height:48px;padding:0;isolation:isolate;
+}
+header .brand.zc-logo img {
+ display:block;position:absolute;left:-6%;top:-92%;width:112%;height:auto;clip-path:inset(30% 0 36%);
+ mix-blend-mode:multiply;
+}
+html[data-theme="cosmic"] .zc-logo img{filter:invert(1);mix-blend-mode:screen}
+@media(max-width:650px){
+ header .brand.zc-logo{width:110px;height:41px}
+}
+html[data-theme="indigo"] body{
+ --bg:#f6f7ff;--ink:#1f2341;--accent:#4f46e5;--line:#dde0f4
+}
+html[data-theme="indigo"] :is(.account-link,.action,form button,#tabs [aria-pressed=true]){background:#4f46e5}
+html[data-theme="indigo"] .hero{background-image:linear-gradient(90deg,#e7e8ff 31%,transparent 76%),url(mountain.svg);color:#202450}
