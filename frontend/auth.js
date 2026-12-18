@@ -231,3 +231,44 @@ if (loginForm) {
         }
     });
 }
+
+// =================================
+// TV3 - CHỨC NĂNG QUÊN MẬT KHẨU
+// =================================
+
+const forgotPasswordForm =
+    document.getElementById("forgotPasswordForm");
+
+if (forgotPasswordForm) {
+
+    forgotPasswordForm.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const email = document.getElementById("forgotEmail")
+            .value.trim().toLowerCase();
+
+        const message = document.getElementById("forgotMessage");
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            message.textContent = "Vui lòng nhập email hợp lệ!";
+            message.className = "error";
+            return;
+        }
+
+        // Mô phỏng giao diện gửi yêu cầu.
+        // Backend sẽ xử lý việc gửi email thật sau.
+
+        message.textContent =
+            "Yêu cầu khôi phục thử nghiệm đã được tiếp nhận. " +
+            "Chức năng gửi email thật chưa được kết nối.";
+
+        message.className = "success";
+
+        forgotPasswordForm.reset();
+
+    });
+
+}
