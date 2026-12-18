@@ -344,6 +344,7 @@ async function loadAccount(){
  }
  sessionKnown=true
 }
+let pendingAccountLink=null
 function bindAccount(){
  const dialog=$('#access')
  const logged=!!account
@@ -364,10 +365,22 @@ function bindAccount(){
    location.replace('index.html')
   }catch{notice('Không đăng xuất được. Hãy thử lại.',true)}
  }
- if(logged)return
+ if(logged){
+  if(pendingAccountLink)location.assign($('#account-link').href)
+  return
+ }
  let ready=false
+ function enableForms(){
+  ready=true
+  if(pendingAccountLink)show(pendingAccountLink===$('#register-link'))
+  pendingAccountLink=null
+ }
  function show(register){
-  if(!ready){notice('Chưa kết nối được chức năng tài khoản.',true);return}
+  if(!ready){
+   if(demoAuth)pendingAccountLink=register?$('#register-link'):$('#account-link')
+   else notice('Chưa kết nối được chức năng tài khoản.',true)
+   return
+  }
   $('#loginForm').hidden=register
   $('#registerForm').hidden=!register
   $('#access-title').textContent=register?'Đăng ký':'Đăng nhập'
@@ -387,13 +400,13 @@ function bindAccount(){
   $('#access-note').textContent='Bản thử trên trình duyệt. Chỉ dùng email và mật khẩu thử nghiệm.'
   const auth=document.createElement('script')
   auth.src='../login/auth.js'
-  auth.onload=()=>{ready=true}
+  auth.onload=enableForms
   auth.onerror=()=>notice('Không tải được ../login/auth.js',true)
   document.head.append(auth)
   return
  }
  if(!sessionKnown)return
- ready=true
+ enableForms()
  for(const action of ['login','register']){
   const form=$('#'+action+'Form')
   form.onsubmit=async e=>{
@@ -424,10 +437,12 @@ function bindAccount(){
 async function start(){
  $('#result-count').textContent='Đang tải kho truyện…'
  const local=location.protocol==='file:'
- const results=local?[]:await Promise.allSettled([api('stories'),api('genres'),loadAccount()])
- const [catalog,genres,session]=results
- preview=local||catalog.reason?.status===404
- demoAuth=local||(preview&&session.reason?.status===404)
+ const catalogRequest=local?null:Promise.allSettled([api('stories'),api('genres')])
+ const authFailed=local?null:await loadAccount().then(()=>null,err=>err)
+ // Cho phép mở tài khoản ngay khi biết phiên, không đợi kho truyện.
+ const missingAuth=authFailed?.status===404
+ const earlyResults=missingAuth?await catalogRequest:null
+ demoAuth=local||(missingAuth&&earlyResults[0].reason?.status===404)
  if(!sessionKnown)account=null
  if(demoAuth){
   try{
@@ -436,6 +451,8 @@ async function start(){
   }catch{/* Phiên thử không hợp lệ */}
  }
  bindAccount()
+ const [catalog,genres]=earlyResults||await catalogRequest||[]
+ preview=local||catalog.reason?.status===404
  if(preview){
   books=sample
   favorites=guestFavorites()
@@ -467,7 +484,10 @@ async function start(){
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 for(const link of document.querySelectorAll('#account-link,#register-link,[data-profile]')){
  link.addEventListener('click',e=>{
-  if(!link.onclick&&!account)e.preventDefault()
+  if(!link.onclick&&!account){
+   e.preventDefault()
+   pendingAccountLink=link
+  }
  })
 }
 start().catch(()=>notice('Không thể khởi tạo trang chủ.',true))
