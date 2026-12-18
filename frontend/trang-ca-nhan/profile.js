@@ -20,7 +20,32 @@ document.addEventListener("DOMContentLoaded", () => {
       currentUser?.email || "Chưa có thông tin email";
   }
 
-  const state = {
+    // TV3 - Chức năng đăng xuất tài khoản
+
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (logoutBtn) {
+
+    logoutBtn.hidden = !currentUser;
+
+    logoutBtn.addEventListener("click", function () {
+
+        const confirmed = confirm(
+            "Bạn có chắc chắn muốn đăng xuất không?"
+        );
+
+        if (confirmed) {
+
+            sessionStorage.removeItem("zerochapter_current_user");
+
+            window.location.replace("../giaodien/index.html");
+
+        }
+
+    });
+}
+
+const state = {
     displayName: currentUser?.name || "Khách",
     isVip: false,
     vipDaysRemaining: 0,
