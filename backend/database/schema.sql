@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS LICHSUDOC (
 -- INDEXES
 -- =====================================================
 
-CREATE INDEX IF NOT EXISTS idx_chuong_m truyen
+CREATE INDEX IF NOT EXISTS idx_chuong_matr
 ON CHUONG(MaTruyen);
 
 CREATE INDEX IF NOT EXISTS idx_anhchuong_machuong
