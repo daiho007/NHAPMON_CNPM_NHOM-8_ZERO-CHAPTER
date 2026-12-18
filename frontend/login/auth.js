@@ -217,7 +217,7 @@ if (loginForm) {
             loginForm.reset();
 
             setTimeout(function () {
-                window.location.href = "index.html";
+window.location.href = "../giaodien/index.html";
             }, 1500);
 
         } catch (error) {
