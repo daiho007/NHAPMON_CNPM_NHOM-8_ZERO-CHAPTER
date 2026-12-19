@@ -1,45 +1,67 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thư viện truyện</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="script.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroChapter — Thư viện truyện</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("zerochapter_tv2_theme") === "cosmic") {
+          document.documentElement.setAttribute("data-theme", "cosmic");
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./reader.css" />
 </head>
 <body>
-  <main>
-    <section id="library" aria-labelledby="library-title">
-      <h1 id="library-title">Thư viện truyện</h1>
-      <form id="filters" role="search">
-        <label>Tên truyện hoặc tác giả
-          <input type="search" id="query" placeholder="Nhập từ khóa">
-        </label>
-        <label>Thể loại
-          <select id="genre"><option value="">Tất cả thể loại</option></select>
-        </label>
-        <button type="submit">Tìm kiếm</button>
-      </form>
-      <p id="result-count" role="status"></p>
-      <ul id="books" class="books"></ul>
-    </section>
-    <section id="detail" hidden aria-labelledby="detail-title">
-      <a href="index.html">← Về thư viện</a>
-      <h1 id="detail-title"></h1>
-      <p id="detail-meta"></p>
-    </section>
-    <template id="book-template">
-      <li><a class="book">
-        <div class="cover" aria-hidden="true"></div>
-        <div class="book-info">
-          <h2></h2>
-          <p class="author"></p>
-          <p class="genre"></p>
+  <div class="page-container">
+    <header class="top-nav">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="./index.html">Thư viện</a>
+        <span>/</span>
+        <span class="bc-current">Danh sách truyện</span>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="./reader.html?comic=TR001" class="nav-chip">Trang đọc</a>
+        <button type="button" id="themeToggleBtn" class="nav-chip" title="Đổi chế độ sáng/tối">
+          🌙 Tối
+        </button>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Bộ lọc thư viện">
+      <div class="library-head">
+        <h1 class="library-title">Thư viện truyện</h1>
+        <span class="library-count" id="libraryCount">6 truyện</span>
+      </div>
+
+      <form class="filter-form" id="filterForm">
+        <div class="filter-field">
+          <label for="searchInput">Tên truyện, tác giả hoặc mã truyện</label>
+          <input type="text" id="searchInput" class="filter-control" placeholder="Nhập từ khóa..." />
         </div>
-      </a></li>
-    </template>
-  </main>
+
+        <div class="filter-field">
+          <label for="genreSelect">Thể loại</label>
+          <select id="genreSelect" class="filter-control">
+            <option value="">Tất cả thể loại</option>
+            <option value="Phiêu lưu">Phiêu lưu</option>
+            <option value="Giả tưởng">Giả tưởng</option>
+            <option value="Trinh thám">Trinh thám</option>
+          </select>
+        </div>
+
+        <button type="submit" id="searchBtn" class="btn-primary">Tìm kiếm</button>
+        <button type="button" id="resetBtn" class="btn-outline">Đặt lại</button>
+      </form>
+    </section>
+
+    <section class="cover-grid" id="coverGrid" aria-label="Danh sách bìa truyện"></section>
+  </div>
+
+  <script src="./reader.js"></script>
 </body>
 </html>
-
-
