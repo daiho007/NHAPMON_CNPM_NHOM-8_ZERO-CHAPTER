@@ -20,29 +20,55 @@ $('#theme').onclick=()=>{
 }
 window.addEventListener('storage',refreshAppearance)
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
-const base=new URL($('meta[name="api-base"]').content.replace(/\/?$/, '/'),location.href)
+// API_BASE dùng chung trong TV1. Đổi meta api-base trong index.html khi triển khai Flask riêng.
+const configured=$('meta[name="api-base"]').content.trim()
+const localHost=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+const liveServer=localHost&&location.port==='5500'&&configured==='/api/'
+const base=new URL(liveServer?'http://127.0.0.1:5000/api/':configured.replace(/\/?$/, '/'),location.href)
+// Hai bản Flask SQLite và D1 cũ trên máy chỉ dùng cookie. Không chuyển chế độ khi API lỗi.
+const cookieMode=localHost&&base.origin===location.origin&&['5050','8787'].includes(location.port)&&configured==='/api/'
+const tokenKey='zerochapter_access_token:'+base.href
+const progress=new Map()
 const pageSize=24
 let books=[], favorites=new Set(), mode=0, term='', limit=pageSize
-let preview=false, account=null, sessionKnown=false, favoritesReady=false
+// Bản Pages tĩnh chỉ dùng mẫu cho đến khi nhóm cấu hình URL Flask.
+const staticPages=location.hostname==='hodaiduong.github.io'&&configured==='/api/'
+const preview=location.protocol==='file:'||staticPages
+let account=null, sessionKnown=false, favoritesReady=false
 const pending=new Set()
 const isId=id=>Number.isSafeInteger(id)&&id>0
 const guestKey='zerochapter_tv1_guest_favorites'
 const sessionKey='zerochapter_current_user'
-let demoAuth=false
+const demoAuth=preview
 const storageKey=()=>preview?'zerochapter_tv1_sample_favorites:'+(account?.userId??account?.id??'guest'):guestKey
 function guestFavorites(){
  try{return new Set(JSON.parse(localStorage.getItem(storageKey())||'[]').filter(isId))}
  catch{return new Set()}
 }
+function clearSession(){
+ sessionStorage.removeItem(tokenKey)
+ sessionStorage.removeItem(sessionKey)
+}
 async function api(path,method='GET',body){
- const options={method,credentials:'include',cache:'no-store',headers:{Accept:'application/json'},
-  signal:AbortSignal.timeout(10000)}
+ const url=new URL(path,base)
+ if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw Error('API URL')
+ const options={method,credentials:cookieMode?'same-origin':'omit',cache:'no-store',redirect:'error',
+  headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)}
+ const privateRoute=/^(auth\/(me|logout)|favorites|history)(\/|$)/.test(path)
+ const token=privateRoute&&!cookieMode?sessionStorage.getItem(tokenKey):null
+ if(token)options.headers.Authorization='Bearer '+token
  if(body){
   options.headers['Content-Type']='application/json'
   options.body=JSON.stringify(body)
  }
- const response=await fetch(new URL(path,base),options)
- if(!response.ok)throw Object.assign(Error(path),{status:response.status})
+ const response=await fetch(url,options)
+ if(!response.ok){
+  if(response.status===401&&privateRoute&&(!token||sessionStorage.getItem(tokenKey)===token)){
+   clearSession()
+   if(account&&path!=='auth/logout')location.reload()
+  }
+  throw Object.assign(Error(path),{status:response.status})
+ }
  return response.status===204?null:response.json()
 }
 function notice(message,retry=false){
@@ -87,6 +113,14 @@ function card(book){
  }
  li.querySelector('h3').textContent=book.title
  li.querySelector('p').textContent=[...book.authors,...book.genres].join(' · ')
+ const last=progress.get(book.id)
+ if(last){
+  const resume=document.createElement('a')
+  resume.href=storyUrl(book)+'&chapter='+last.chapterId+'&page='+last.pageNumber
+  resume.textContent='Đọc tiếp'
+  resume.setAttribute('aria-label','Đọc tiếp '+book.title)
+  li.querySelector('span').after(' · ',resume)
+ }
  li.querySelector('span').textContent=book.totalChapters+' chương'+(book.status==='HOAN_THANH'?' · Hoàn thành':book.status==='TAM_NGUNG'?' · Tạm ngưng':'')
  const button=li.querySelector('button')
  button.dataset.id=book.id
@@ -169,7 +203,7 @@ function route(){
  document.title=homeTitle
  const id=new URLSearchParams(location.search).get('story')
  limit=pageSize
- if(preview&&!location.hash&&books.some(b=>b.id===Number(id))){
+ if(!location.hash&&books.some(b=>b.id===Number(id))){
   location.replace(storyUrl(books.find(b=>b.id===Number(id))))
   return
  }
@@ -213,14 +247,25 @@ window.addEventListener('scroll',()=>{
 
 function validBook(b){
  return isId(b?.id)&&typeof b.title==='string'&&Array.isArray(b.authors)&&
-  Array.isArray(b.genres)&&Number.isInteger(b.totalChapters)&&b.totalChapters>=0&&
+  b.authors.every(v=>typeof v==='string')&&Array.isArray(b.genres)&&b.genres.every(v=>typeof v==='string')&&Number.isInteger(b.totalChapters)&&b.totalChapters>=0&&
   ['DANG_TIEN_HANH','HOAN_THANH','TAM_NGUNG'].includes(b.status)&&
   Number.isFinite(Date.parse(b.createdAt))&&Number.isFinite(Date.parse(b.updatedAt))
 }
 async function loadAccount(){
+ if(!cookieMode&&!sessionStorage.getItem(tokenKey)){
+  sessionKnown=true
+  return
+ }
  try{
-  account=await api('auth/me')
-  if(account!==null&&(!isId(account?.id)||!account.name?.trim()))throw Error('auth/me')
+  const data=await api('auth/me')
+  const user=cookieMode?data:data?.user
+  if(!user&&cookieMode){sessionKnown=true;return}
+  const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+  if(!(cookieMode?isId(user?.id):uuid.test(user?.id)))throw Error('auth/me')
+  // main hiện chỉ trả email. Dùng phần trước @ cho tới khi API bổ sung name.
+  const name=user.name?.trim()||user.email?.split('@')[0]
+  if(!name)throw Error('auth/me')
+  account={...user,name}
  }catch(err){
   if(err.status!==401)throw err
   account=null
@@ -235,18 +280,22 @@ function bindAccount(){
  $('#register-link').hidden=logged
  $('#logout').hidden=!logged
  if(!demoAuth&&sessionKnown){
-  // TV trang cá nhân chỉ đọc thông tin hiển thị. Flask vẫn xác thực qua cookie.
+  // Chỉ chia sẻ thông tin hiển thị, không chép token vào hồ sơ.
   if(account){
    const {id,name,email,role}=account
    sessionStorage.setItem(sessionKey,JSON.stringify({userId:id,name,email,role,source:'api'}))
   }else sessionStorage.removeItem(sessionKey)
  }
  $('#logout').onclick=async()=>{
+  $('#logout').disabled=true
+  let failed=false
   try{
    if(!demoAuth)await api('auth/logout','POST')
-   sessionStorage.removeItem(sessionKey)
-   location.replace('index.html')
-  }catch{notice('Không đăng xuất được. Hãy thử lại.',true)}
+  }catch(err){failed=err.status!==401}
+  finally{
+   clearSession()
+   location.replace(failed?'index.html?logout=local':'index.html')
+  }
  }
  if(logged){
   zcMenu($('#account-link'),$('#user-menu'))
@@ -256,6 +305,11 @@ function bindAccount(){
  let ready=false
  function enableForms(){
   ready=true
+  const access=new URLSearchParams(location.search).get('access')
+  if(access==='login'||access==='register'){
+   history.replaceState(null,'',location.pathname)
+   show(access==='register')
+  }
   if(pendingAccountLink)show(pendingAccountLink===$('#register-link'))
   pendingAccountLink=null
  }
@@ -281,7 +335,7 @@ function bindAccount(){
   for(const field of dialog.querySelectorAll('input[type=password]'))field.value=''
  }
  if(demoAuth){
-  $('#access-note').textContent='Bản thử trên trình duyệt. Chỉ dùng email và mật khẩu thử nghiệm.'
+  $('#access-note').textContent='Tài khoản chỉ lưu trên trình duyệt này. Không dùng lại mật khẩu cá nhân.'
   const auth=document.createElement('script')
   auth.src='../login/auth.js'
   auth.onload=enableForms
@@ -305,28 +359,42 @@ function bindAccount(){
    button.disabled=true
    msg.textContent='Đang xử lý…'
    try{
-    await api('auth/'+action,'POST',payload)
-    if(action==='login'){location.reload();return}
+    const result=await api('auth/'+action,'POST',payload)
+    if(action==='login'){
+     if(!cookieMode){
+      if(typeof result?.access_token!=='string'||!result.access_token.trim())throw Error('access_token')
+      sessionStorage.setItem(tokenKey,result.access_token)
+     }
+     location.reload()
+     return
+    }
     form.reset()
     msg.textContent=''
     show(false)
     $('#loginEmail').value=payload.email
-    $('#loginMessage').textContent='Đã đăng ký. Bạn có thể đăng nhập.'
+    $('#loginMessage').textContent=!cookieMode&&!result?.access_token?
+     'Kiểm tra email để xác nhận tài khoản trước khi đăng nhập.':'Đã đăng ký. Bạn có thể đăng nhập.'
    }catch(err){
-    msg.textContent=err.status===409?'Email đã được dùng.':err.status===401?'Sai email hoặc mật khẩu.':'Không thể xử lý. Kiểm tra lại dữ liệu và máy chủ.'
+    msg.textContent=err.status===409?'Email đã được dùng.':err.status===403?'Tài khoản không được phép truy cập.':err.status===401?'Sai email hoặc mật khẩu.':'Không thể xử lý. Kiểm tra lại dữ liệu và máy chủ.'
    }finally{button.disabled=false}
   }
  }
 }
 async function start(){
  $('#result-count').textContent='Đang tải kho truyện…'
- const local=location.protocol==='file:'
- const catalogRequest=local?null:Promise.allSettled([api('stories'),api('genres')])
- const authFailed=local?null:await loadAccount().then(()=>null,err=>err)
- // Cho phép mở tài khoản ngay khi biết phiên, không đợi kho truyện.
- const missingAuth=authFailed?.status===404
- const earlyResults=missingAuth?await catalogRequest:null
- demoAuth=local||(missingAuth&&earlyResults[0].reason?.status===404)
+ const params=new URLSearchParams(location.search)
+ if(params.get('logout')==='local'){
+  notice('Đã xóa phiên trên tab này. Máy chủ chưa xác nhận đăng xuất.')
+  history.replaceState(null,'',location.pathname)
+ }
+ const catalogRequest=preview?null:Promise.allSettled([api('stories'),api('genres')])
+ if(!preview){
+  try{await loadAccount()}
+  catch{
+   sessionStorage.removeItem(sessionKey)
+   notice('Không xác nhận được phiên đăng nhập. Vui lòng thử lại.',true)
+  }
+ }
  if(!sessionKnown)account=null
  if(demoAuth){
   try{
@@ -335,13 +403,14 @@ async function start(){
   }catch{/* Phiên thử không hợp lệ */}
  }
  bindAccount()
- const [catalog,genres]=earlyResults||await catalogRequest||[]
- preview=local||catalog.reason?.status===404
+ const library=account&&!preview?Promise.allSettled([api('favorites'),cookieMode?[]:api('history')]):null
+ const [catalog,genres]=await catalogRequest||[]
  if(preview){
+  if(staticPages)notice("Kho truyện mẫu · Tài khoản trên bản này chỉ lưu trong trình duyệt.")
   books=sample
   favorites=guestFavorites()
   favoritesReady=true
-  notice('Đang xem truyện mẫu vì chưa có API kho truyện.',!local)
+
  }else if(!Array.isArray(catalog.value)||!catalog.value.every(validBook)){
   $('#result-count').textContent=''
   notice('Không tải được kho truyện. Kiểm tra /api/stories và định dạng JSON.',true)
@@ -351,7 +420,14 @@ async function start(){
   if(!sessionKnown)notice('Không xác nhận được phiên đăng nhập. Tạm khóa yêu thích.',true)
   else try{
    if(account){
-    const ids=await api('favorites')
+    const [liked,recent]=await library
+    if(Array.isArray(recent.value)){
+     for(const entry of recent.value){
+      if(isId(entry?.storyId)&&isId(entry.chapterId)&&isId(entry.pageNumber))
+       progress.set(entry.storyId,entry)
+     }
+    }else notice('Chưa tải được lịch sử đọc.',true)
+    const ids=liked.value
     if(!Array.isArray(ids)||!ids.every(isId))throw Error('favorites')
     favorites=new Set(ids)
    }else favorites=guestFavorites()
