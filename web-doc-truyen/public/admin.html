@@ -67,6 +67,64 @@
       letter-spacing: -.3px;
     }
     .brand-sub { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .dashboard-nav {
+      max-width: 1440px;
+      margin: 18px auto -8px;
+      padding: 0 32px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .nav-pill {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      color: #747d91;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: .18s ease;
+    }
+    .nav-pill.active, .nav-pill:hover {
+      border-color: #7775df;
+      background: #7775df;
+      color: white;
+      box-shadow: 0 7px 16px rgba(91,92,226,.16);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.82);
+      border-radius: 13px;
+      padding: 14px;
+    }
+    .stat-card span { display: block; color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; }
+    .stat-card strong { display: block; margin-top: 5px; font-size: 20px; }
+    .content-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: #f1f0fb;
+      color: #6863b8;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .source-card {
+      border: 1px dashed #cfd2e2;
+      border-radius: 12px;
+      background: #fbfbfe;
+      padding: 14px;
+    }
 
     .role-control {
       display: flex; align-items: center; gap: 10px;
@@ -271,6 +329,13 @@
       color: #edf1fa;
     }
     body[data-theme="dark"] .import-btn { background: #6b67d8; }
+    body[data-theme="dark"] .nav-pill,
+    body[data-theme="dark"] .stat-card,
+    body[data-theme="dark"] .source-card {
+      background: #151d2f;
+      border-color: #29324a;
+      color: #edf1fa;
+    }
 
     @media (max-width: 1023px) {
       #chapterPanel { position: static; }
@@ -324,11 +389,24 @@
     </div>
   </header>
 
+  <nav class="dashboard-nav" aria-label="Điều hướng quản trị">
+    <button type="button" class="nav-pill active" data-scroll="storyWorkspace">Nội dung</button>
+    <button type="button" class="nav-pill" data-scroll="catalogPanel">Danh mục</button>
+    <button type="button" class="nav-pill" data-scroll="crawlPanel">Leech / Crawl</button>
+  </nav>
+
   <div id="alertBox" class="hidden">
     <div id="alertContent" class="p-4 rounded-lg border font-medium text-sm flex justify-between items-center"></div>
   </div>
 
-  <main class="grid grid-cols-1 lg:grid-cols-12">
+  <main id="storyWorkspace" class="grid grid-cols-1 lg:grid-cols-12">
+    <section class="lg:col-span-12">
+      <div class="stats-grid">
+        <div class="stat-card"><span>Tổng truyện</span><strong id="storyStat">0</strong></div>
+        <div class="stat-card"><span>Đang ra</span><strong id="ongoingStat">0</strong></div>
+        <div class="stat-card"><span>Tổng chương</span><strong id="chapterStat">0</strong></div>
+      </div>
+    </section>
     <section class="lg:col-span-6 space-y-6">
       <!-- Form Thêm / Sửa Truyện -->
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
@@ -352,6 +430,46 @@
             <label class="block text-sm font-semibold mb-1">Tác giả <span class="text-red-500">*</span></label>
             <input type="text" id="storyAuthor" placeholder="Nhập tên tác giả..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
             <p id="errStoryAuthor" class="text-red-600 text-xs mt-1 hidden">Vui lòng nhập tên tác giả.</p>
+          </div>
+
+          <div class="content-row">
+            <div>
+              <label class="block text-sm font-semibold mb-1">Ảnh bìa (URL)</label>
+              <input type="text" id="storyCover" placeholder="https://..." class="w-full px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Trạng thái</label>
+              <select id="storyStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                <option value="ongoing">Đang ra</option>
+                <option value="completed">Hoàn thành</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="content-row">
+            <div>
+              <label class="block text-sm font-semibold mb-1">Định dạng</label>
+              <select id="storyFormat" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                <option value="text">Truyện chữ</option>
+                <option value="comic">Truyện tranh</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Nhóm dịch</label>
+              <select id="storyTeam" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                <option value="">Chưa gán</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold mb-2">Nhãn truyện</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="mini-label"><input type="checkbox" name="storyLabels" value="Hot" /> Hot</label>
+              <label class="mini-label"><input type="checkbox" name="storyLabels" value="Full" /> Full</label>
+              <label class="mini-label"><input type="checkbox" name="storyLabels" value="Mới" /> Mới</label>
+              <label class="mini-label"><input type="checkbox" id="storyHidden" /> Ẩn truyện</label>
+            </div>
           </div>
 
           <div>
@@ -385,6 +503,31 @@
         <div class="import-box">
           <input type="url" id="sourceApiUrl" placeholder="https://api.example.com/stories" />
           <button type="button" id="importStoriesBtn" class="import-btn">Nhập truyện</button>
+        </div>
+      </div>
+
+      <div id="catalogPanel" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-1">Quản lý danh mục</h2>
+        <p class="text-xs text-slate-500 mb-4">Thể loại, tác giả và nhóm dịch</p>
+        <div class="content-row">
+          <select id="catalogType" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+            <option value="genres">Thể loại</option>
+            <option value="authors">Tác giả</option>
+            <option value="teams">Nhóm dịch</option>
+          </select>
+          <input type="text" id="catalogName" placeholder="Tên danh mục mới..." class="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <button type="button" id="addCatalogBtn" class="w-full mt-3 py-2 rounded-lg bg-slate-800 text-white text-sm font-bold">Thêm danh mục</button>
+        <div id="catalogSummary" class="mt-4 flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="crawlPanel" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="source-card">
+          <h2 class="text-lg font-bold text-slate-800">Leech / Crawl dữ liệu</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-3">Kiểm tra nguồn cập nhật và đồng bộ truyện/chương</p>
+          <input type="url" id="crawlUrl" placeholder="https://nguon-truyen.com/truyen" class="w-full mb-2 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <select id="crawlStory" class="w-full mb-2 px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm"><option value="">Chọn truyện đích</option></select>
+          <button type="button" id="crawlBtn" class="w-full py-2 rounded-lg bg-violet-600 text-white text-sm font-bold">Kiểm tra & đồng bộ</button>
         </div>
       </div>
 
@@ -436,6 +579,21 @@
             <textarea id="chapterContent" rows="4" placeholder="Nhập nội dung chi tiết của chương..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500"></textarea>
             <p id="errChapterContent" class="text-red-600 text-xs mt-1 hidden">Nội dung chương không được để trống.</p>
           </div>
+
+          <div class="content-row">
+            <div>
+              <label class="block text-xs font-semibold mb-1">URL ảnh chương tranh</label>
+              <input type="text" id="chapterImages" placeholder="Mỗi URL cách nhau bởi dấu phẩy" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Hẹn giờ đăng</label>
+              <input type="datetime-local" id="chapterSchedule" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <button type="button" id="bulkChapterBtn" class="w-full py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 text-xs font-bold">
+            Thêm hàng loạt (mỗi dòng: số|tiêu đề|nội dung)
+          </button>
 
           <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-sm transition">
             Lưu Chương
@@ -535,6 +693,26 @@
       }
     });
 
+    document.getElementById('bulkChapterBtn').addEventListener('click', async () => {
+      if (!selectedStoryId) return showAlert('Vui lòng chọn truyện trước.', 'error');
+      const raw = window.prompt('Nhập danh sách chương theo mẫu:\n1|Tiêu đề 1|Nội dung 1\n2|Tiêu đề 2|Nội dung 2');
+      if (!raw) return;
+      const items = raw.split('\n').map(line => {
+        const [chapterNumber, title, ...contentParts] = line.split('|');
+        return { chapterNumber: Number(chapterNumber), title: title?.trim(), content: contentParts.join('|').trim() };
+      }).filter(item => item.chapterNumber > 0 && item.title && item.content);
+      if (items.length === 0) return showAlert('Không có dòng chương hợp lệ.', 'error');
+      try {
+        const res = await apiRequest(`/api/stories/${selectedStoryId}/chapters/bulk`, {
+          method: 'POST',
+          body: JSON.stringify({ items })
+        });
+        showAlert(res.message, 'success');
+        await loadChapters(selectedStoryId);
+        await loadStories();
+      } catch (err) { showAlert(err.message, 'error'); }
+    });
+
     // Helper gọi API kèm header phân quyền
     async function apiRequest(url, options = {}) {
       const headers = {
@@ -555,7 +733,58 @@
       const genreRes = await apiRequest('/api/genres');
       allGenres = genreRes.data;
       renderGenreCheckboxes();
+      await loadCatalog();
       await loadStories();
+      bindDashboardActions();
+    }
+
+    let catalogData = { genres: [], authors: [], teams: [] };
+
+    async function loadCatalog() {
+      const res = await apiRequest('/api/catalog');
+      catalogData = res.data;
+      allGenres = catalogData.genres;
+      renderGenreCheckboxes();
+      const teamSelect = document.getElementById('storyTeam');
+      teamSelect.innerHTML = '<option value="">Chưa gán</option>' + catalogData.teams.map(team =>
+        `<option value="${team.id}">${team.name}</option>`
+      ).join('');
+      document.getElementById('catalogSummary').innerHTML =
+        `<span class="mini-label">${catalogData.genres.length} thể loại</span>` +
+        `<span class="mini-label">${catalogData.authors.length} tác giả</span>` +
+        `<span class="mini-label">${catalogData.teams.length} nhóm dịch</span>`;
+    }
+
+    function bindDashboardActions() {
+      document.querySelectorAll('.nav-pill').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.nav-pill').forEach(item => item.classList.remove('active'));
+          button.classList.add('active');
+          document.getElementById(button.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('addCatalogBtn').addEventListener('click', async () => {
+        const type = document.getElementById('catalogType').value;
+        const name = document.getElementById('catalogName').value.trim();
+        if (!name) return showAlert('Vui lòng nhập tên danh mục.', 'error');
+        try {
+          const res = await apiRequest(`/api/catalog/${type}`, { method: 'POST', body: JSON.stringify({ name }) });
+          showAlert(res.message, 'success');
+          document.getElementById('catalogName').value = '';
+          await loadCatalog();
+        } catch (err) { showAlert(err.message, 'error'); }
+      });
+
+      document.getElementById('crawlBtn').addEventListener('click', async () => {
+        const sourceUrl = document.getElementById('crawlUrl').value.trim();
+        const storyId = Number(document.getElementById('crawlStory').value);
+        if (!sourceUrl || !storyId) return showAlert('Vui lòng nhập nguồn và chọn truyện đích.', 'error');
+        try {
+          const res = await apiRequest('/api/crawl', { method: 'POST', body: JSON.stringify({ sourceUrl, storyId }) });
+          showAlert(res.message, 'success');
+        } catch (err) { showAlert(err.message, 'error'); }
+      });
     }
 
     function renderGenreCheckboxes() {
@@ -571,6 +800,11 @@
     async function loadStories() {
       const res = await apiRequest('/api/stories');
       allStories = res.data;
+      document.getElementById('storyStat').textContent = allStories.length;
+      document.getElementById('ongoingStat').textContent = allStories.filter(story => story.status === 'ongoing').length;
+      document.getElementById('chapterStat').textContent = allStories.reduce((sum, story) => sum + (story.chapterCount || 0), 0);
+      document.getElementById('crawlStory').innerHTML = '<option value="">Chọn truyện đích</option>' +
+        allStories.map(story => `<option value="${story.id}">${story.title}</option>`).join('');
       renderStoryList();
     }
 
@@ -587,13 +821,20 @@
           const found = allGenres.find(g => g.id === gId);
           return `<span class="px-2 py-0.5 text-[11px] bg-indigo-50 text-indigo-700 rounded border border-indigo-200">${found ? found.name : gId}</span>`;
         }).join(' ');
+        const statusText = story.status === 'completed' ? 'Hoàn thành' : 'Đang ra';
+        const labelTags = (story.labels || []).map(label => `<span class="mini-label">${label}</span>`).join('');
+        const cover = story.cover ? `<img src="${story.cover}" alt="" class="w-12 h-16 object-cover rounded-lg border" onerror="this.style.display='none'" />` : `<div class="w-12 h-16 rounded-lg bg-slate-100 grid place-items-center text-slate-400 text-xs">ZC</div>`;
 
         return `
           <div class="p-4 rounded-lg border transition ${isSelected ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 hover:border-slate-300'}">
             <div class="flex justify-between items-start gap-2">
-              <div>
-                <h3 class="font-bold text-slate-900">${story.title}</h3>
-                <p class="text-xs text-slate-500">Tác giả: <span class="font-medium text-slate-700">${story.author}</span> • ${story.chapterCount} chương</p>
+              <div class="flex gap-3">
+                ${cover}
+                <div>
+                  <h3 class="font-bold text-slate-900">${story.title}</h3>
+                  <p class="text-xs text-slate-500">Tác giả: <span class="font-medium text-slate-700">${story.author}</span> • ${story.chapterCount} chương • ${statusText}</p>
+                  <div class="mt-1 flex gap-1">${labelTags}</div>
+                </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button onclick="selectStoryForChapters(${story.id})" class="px-2.5 py-1 text-xs font-semibold bg-slate-800 text-white rounded hover:bg-slate-700">
@@ -621,6 +862,12 @@
       const title = document.getElementById('storyTitle').value.trim();
       const author = document.getElementById('storyAuthor').value.trim();
       const description = document.getElementById('storyDesc').value.trim();
+      const cover = document.getElementById('storyCover').value.trim();
+      const status = document.getElementById('storyStatus').value;
+      const format = document.getElementById('storyFormat').value;
+      const teamId = document.getElementById('storyTeam').value;
+      const labels = Array.from(document.querySelectorAll('input[name="storyLabels"]:checked')).map(cb => cb.value);
+      const hidden = document.getElementById('storyHidden').checked;
       const checkedGenres = Array.from(document.querySelectorAll('input[name="genres"]:checked')).map(cb => cb.value);
 
       // Validation phía Client
@@ -640,13 +887,13 @@
         if (id) {
           const res = await apiRequest(`/api/stories/${id}`, {
             method: 'PUT',
-            body: JSON.stringify({ title, author, description, genres: checkedGenres })
+            body: JSON.stringify({ title, author, description, genres: checkedGenres, cover, status, format, teamId, labels, hidden })
           });
           showAlert(res.message, 'success');
         } else {
           const res = await apiRequest('/api/stories', {
             method: 'POST',
-            body: JSON.stringify({ title, author, description, genres: checkedGenres })
+            body: JSON.stringify({ title, author, description, genres: checkedGenres, cover, status, format, teamId, labels, hidden })
           });
           showAlert(res.message, 'success');
         }
@@ -665,11 +912,19 @@
       document.getElementById('storyTitle').value = story.title;
       document.getElementById('storyAuthor').value = story.author;
       document.getElementById('storyDesc').value = story.description;
+      document.getElementById('storyCover').value = story.cover || '';
+      document.getElementById('storyStatus').value = story.status || 'ongoing';
+      document.getElementById('storyFormat').value = story.format || 'text';
+      document.getElementById('storyTeam').value = story.teamId || '';
+      document.getElementById('storyHidden').checked = Boolean(story.hidden);
       document.getElementById('storyFormTitle').textContent = `✎ Sửa Truyện: ${story.title}`;
       document.getElementById('cancelEditStoryBtn').classList.remove('hidden');
 
       document.querySelectorAll('input[name="genres"]').forEach(cb => {
         cb.checked = story.genres.includes(cb.value);
+      });
+      document.querySelectorAll('input[name="storyLabels"]').forEach(cb => {
+        cb.checked = (story.labels || []).includes(cb.value);
       });
     }
 
@@ -678,6 +933,8 @@
       document.getElementById('storyId').value = '';
       document.getElementById('storyFormTitle').textContent = '+ Thêm Truyện Mới';
       document.getElementById('cancelEditStoryBtn').classList.add('hidden');
+      document.querySelectorAll('input[name="storyLabels"]').forEach(cb => { cb.checked = false; });
+      document.getElementById('storyHidden').checked = false;
       ['errStoryTitle', 'errStoryAuthor', 'errStoryGenres'].forEach(id => document.getElementById(id).classList.add('hidden'));
     }
 
@@ -731,6 +988,7 @@
           <div>
             <p class="text-sm font-bold text-slate-800">Chương ${ch.chapterNumber}: ${ch.title}</p>
             <p class="text-xs text-slate-500 line-clamp-1">${ch.content}</p>
+            ${ch.scheduledAt ? `<p class="text-[10px] text-violet-600 mt-1">Hẹn giờ: ${new Date(ch.scheduledAt).toLocaleString('vi-VN')}</p>` : ''}
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button onclick="editChapter(${ch.id})" class="px-2 py-1 text-xs font-semibold bg-amber-100 text-amber-800 rounded hover:bg-amber-200">
@@ -752,6 +1010,8 @@
       const chapterNumber = Number(document.getElementById('chapterNumber').value);
       const title = document.getElementById('chapterTitle').value.trim();
       const content = document.getElementById('chapterContent').value.trim();
+      const images = document.getElementById('chapterImages').value.split(',').map(url => url.trim()).filter(Boolean);
+      const scheduledAt = document.getElementById('chapterSchedule').value || null;
 
       let isValid = true;
       document.getElementById('errChapterNum').classList.toggle('hidden', chapterNumber > 0);
@@ -769,13 +1029,13 @@
         if (id) {
           const res = await apiRequest(`/api/chapters/${id}`, {
             method: 'PUT',
-            body: JSON.stringify({ chapterNumber, title, content })
+            body: JSON.stringify({ chapterNumber, title, content, images, scheduledAt })
           });
           showAlert(res.message, 'success');
         } else {
           const res = await apiRequest(`/api/stories/${selectedStoryId}/chapters`, {
             method: 'POST',
-            body: JSON.stringify({ chapterNumber, title, content })
+            body: JSON.stringify({ chapterNumber, title, content, images, scheduledAt })
           });
           showAlert(res.message, 'success');
         }
@@ -795,6 +1055,8 @@
       document.getElementById('chapterNumber').value = ch.chapterNumber;
       document.getElementById('chapterTitle').value = ch.title;
       document.getElementById('chapterContent').value = ch.content;
+      document.getElementById('chapterImages').value = (ch.images || []).join(', ');
+      document.getElementById('chapterSchedule').value = ch.scheduledAt ? ch.scheduledAt.slice(0,16) : '';
       document.getElementById('chapterFormTitle').textContent = `✎ Sửa Chương ${ch.chapterNumber}`;
       document.getElementById('cancelEditChapterBtn').classList.remove('hidden');
     }
