@@ -106,6 +106,103 @@ app.get('/api/stories/:storyId/chapters', (req, res) => {
   res.json({ success: true, data: storyChapters });
 });
 
+app.post('/api/import-stories', requireAdmin, async (req, res) => {
+  const { sourceUrl } = req.body;
+
+  let url;
+  try {
+    url = new URL(sourceUrl);
+  } catch {
+    return res.status(400).json({ success: false, message: 'URL nguồn truyện không hợp lệ!' });
+  }
+
+  if (!['http:', 'https:'].includes(url.protocol)) {
+    return res.status(400).json({ success: false, message: 'Nguồn truyện phải sử dụng giao thức HTTP hoặc HTTPS!' });
+  }
+
+  const hostname = url.hostname.toLowerCase();
+  if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '::1' ||
+      /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname)) {
+    return res.status(400).json({ success: false, message: 'Không cho phép nhập truyện từ địa chỉ nội bộ.' });
+  }
+
+  try {
+    const response = await fetch(url.toString(), {
+      headers: { 'Accept': 'application/json,text/plain,*/*', 'User-Agent': 'ZERO-CHAPTER-Admin/1.0' },
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Nguồn trả về mã HTTP ${response.status}`);
+    }
+
+    const payload = await response.json();
+    const sourceItems = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload.data)
+        ? payload.data
+        : Array.isArray(payload.stories)
+          ? payload.stories
+          : null;
+
+    if (!sourceItems) {
+      return res.status(422).json({
+        success: false,
+        message: 'API nguồn phải trả về mảng truyện hoặc một trường data/stories chứa mảng.'
+      });
+    }
+
+    let importedCount = 0;
+    for (const item of sourceItems) {
+      const title = String(item.title || item.name || '').trim();
+      const author = String(item.author || item.writer || 'Chưa rõ').trim();
+      if (!title) continue;
+
+      let genreIds = Array.isArray(item.genres)
+        ? item.genres
+        : String(item.genre || item.category || '').split(/[|,]/);
+
+      genreIds = genreIds
+        .map(value => String(value).trim())
+        .map(value => {
+          const genre = GENRES.find(g =>
+            g.id === value.toLowerCase().replace(/\s+/g, '-') ||
+            g.name.toLowerCase() === value.toLowerCase()
+          );
+          return genre ? genre.id : null;
+        })
+        .filter(Boolean);
+
+      if (genreIds.length === 0) genreIds = ['do-thi'];
+
+      stories.push({
+        id: nextStoryId++,
+        title,
+        author,
+        description: String(item.description || item.summary || '').trim(),
+        genres: [...new Set(genreIds)],
+        updatedAt: new Date().toISOString()
+      });
+      importedCount++;
+    }
+
+    if (importedCount === 0) {
+      return res.status(422).json({ success: false, message: 'API không có truyện hợp lệ để nhập.' });
+    }
+
+    res.status(201).json({
+      success: true,
+      message: `Đã nhập thành công ${importedCount} truyện từ nguồn.`,
+      data: { importedCount }
+    });
+  } catch (error) {
+    res.status(502).json({
+      success: false,
+      message: `Không thể kết nối API nguồn: ${error.message}`
+    });
+  }
+});
+
 // ==========================================
 // 4. CÁC API QUẢN TRỊ TRUYỆN (BẮT BUỘC QUYỀN ADMIN)
 // ==========================================

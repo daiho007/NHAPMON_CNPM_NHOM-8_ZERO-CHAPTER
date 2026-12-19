@@ -3,42 +3,332 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin - Quản Trị Truyện & Chương (TV6)</title>
+  <title>ZERO-CHAPTER — Quản trị truyện</title>
   <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1d2942;
+      --muted: #7a8499;
+      --navy: #111b31;
+      --indigo: #5b5ce2;
+      --violet: #7c69d9;
+      --line: #e9eaf2;
+      --cream: #f6f7fb;
+      --emerald: #32a89a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 5% 0%, rgba(123, 105, 217, .08), transparent 22rem),
+        radial-gradient(circle at 96% 10%, rgba(50, 168, 154, .06), transparent 20rem),
+        #f6f7fb;
+      color: var(--ink);
+      font-family: "Be Vietnam Pro", sans-serif;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; }
 
-  <!-- Thanh điều hướng & Giả lập vai trò -->
-  <header class="bg-slate-900 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl font-bold text-amber-400">HỆ THỐNG QUẢN TRỊ TRUYỆN (DHH)</h1>
-        <p class="text-xs text-slate-400">Quản lý kho truyện, chương và phân loại thể loại</p>
+    .topbar {
+      height: 76px;
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, #6d61c9, #4e63c7);
+      color: white;
+      box-shadow: 0 8px 22px rgba(91,92,226,.22);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name {
+      font-family: "Noto Serif", serif;
+      font-size: 21px;
+      line-height: 1;
+      letter-spacing: -.3px;
+    }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+    .role-control {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 8px 7px 14px;
+      background: #f8f8fc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .role-control label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    #roleSwitcher {
+      appearance: none;
+      min-width: 210px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 34px 0 12px;
+      box-shadow: 0 2px 8px rgba(29,41,66,.06);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8499' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    #roleBadge {
+      min-width: 68px;
+      text-align: center;
+      border-radius: 8px !important;
+      padding: 8px 10px !important;
+      font-size: 10px !important;
+      letter-spacing: .7px;
+    }
+
+    #alertBox { max-width: 1440px; margin: 18px auto 0; padding: 0 32px; }
+    #alertContent { border-radius: 12px !important; box-shadow: 0 8px 24px rgba(29,41,66,.06); }
+
+    main {
+      max-width: 1440px !important;
+      margin: 0 auto;
+      padding: 28px 32px 48px !important;
+      gap: 24px !important;
+    }
+    main section { min-width: 0; }
+    main section > div {
+      border: 1px solid var(--line) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 8px 30px rgba(29,41,66,.045) !important;
+    }
+    main section > div:first-child { background: rgba(255,255,255,.96); }
+
+    #storyFormTitle, #selectedStoryHeading { color: var(--ink); }
+    #storyFormTitle { font-size: 16px; }
+    main label { color: #596176; }
+    main input[type="text"], main input[type="number"], main textarea {
+      border: 1px solid #dde0ea !important;
+      border-radius: 10px !important;
+      background: #fff;
+      transition: .18s ease;
+      color: var(--ink);
+    }
+    main input[type="text"]:focus, main input[type="number"]:focus, main textarea:focus {
+      border-color: #7775df !important;
+      box-shadow: 0 0 0 3px rgba(91,92,226,.09);
+      outline: none;
+    }
+    #genreCheckboxes {
+      background: #fafafe !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 12px !important;
+    }
+    #genreCheckboxes label {
+      padding: 7px 8px;
+      border-radius: 8px;
+      transition: .15s;
+    }
+    #genreCheckboxes label:hover { background: #f0effa; }
+    #genreCheckboxes input { accent-color: var(--indigo); }
+
+    #saveStoryBtn {
+      border-radius: 10px !important;
+      background: linear-gradient(135deg, #6967df, #555ad0) !important;
+      box-shadow: 0 10px 22px rgba(91,92,226,.18);
+    }
+    #chapterForm button[type="submit"] {
+      border-radius: 10px !important;
+      background: linear-gradient(135deg, #43ad9f, #2e988d) !important;
+      box-shadow: 0 10px 22px rgba(50,168,154,.16);
+    }
+    #chapterPanel {
+      position: sticky;
+      top: 100px;
+    }
+
+    #storyList { max-height: 520px; overflow-y: auto; padding-right: 4px; }
+    #storyList::-webkit-scrollbar, #chapterList::-webkit-scrollbar { width: 5px; }
+    #storyList::-webkit-scrollbar-thumb, #chapterList::-webkit-scrollbar-thumb { background: #dfe1ea; border-radius: 10px; }
+    #storyList > div {
+      border-radius: 12px !important;
+      box-shadow: 0 2px 12px rgba(29,41,66,.025);
+    }
+    #storyList button, #chapterList button {
+      border-radius: 7px !important;
+      transition: .15s ease;
+    }
+    #storyList button:hover, #chapterList button:hover { transform: translateY(-1px); }
+    #chapterList > div {
+      border-radius: 10px !important;
+      background: #fafafe !important;
+    }
+    .theme-toggle {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8f8fc;
+      color: #687188;
+      display: grid;
+      place-items: center;
+      transition: .18s ease;
+    }
+    .theme-toggle:hover { border-color: #cbcde0; transform: translateY(-1px); }
+    .theme-toggle svg { width: 18px; height: 18px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .import-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .import-box input {
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #dde0ea;
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+    }
+    .import-box input:focus {
+      border-color: #7775df;
+      box-shadow: 0 0 0 3px rgba(91,92,226,.09);
+      outline: none;
+    }
+    .import-btn {
+      height: 42px;
+      border: 0;
+      border-radius: 10px;
+      padding: 0 15px;
+      background: #222c43;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    body[data-theme="dark"] {
+      --ink: #edf1fa;
+      --muted: #9da7bd;
+      --line: #29324a;
+      --cream: #111827;
+      background: #0d1322;
+      color: var(--ink);
+    }
+    body[data-theme="dark"] .topbar {
+      background: rgba(17,24,39,.94);
+      border-color: #29324a;
+    }
+    body[data-theme="dark"] .role-control,
+    body[data-theme="dark"] .theme-toggle,
+    body[data-theme="dark"] #roleSwitcher {
+      background: #182136;
+      color: #edf1fa;
+      border-color: #29324a;
+    }
+    body[data-theme="dark"] main section > div,
+    body[data-theme="dark"] main section > div:first-child {
+      background: #151d2f !important;
+      border-color: #29324a !important;
+      box-shadow: 0 12px 34px rgba(0,0,0,.12) !important;
+    }
+    body[data-theme="dark"] main input[type="text"],
+    body[data-theme="dark"] main input[type="number"],
+    body[data-theme="dark"] main textarea,
+    body[data-theme="dark"] .import-box input {
+      background: #101728;
+      border-color: #303a53 !important;
+      color: #edf1fa;
+    }
+    body[data-theme="dark"] #genreCheckboxes,
+    body[data-theme="dark"] #genreCheckboxes label,
+    body[data-theme="dark"] #chapterList > div {
+      background: #101728 !important;
+      border-color: #29324a !important;
+    }
+    body[data-theme="dark"] #storyList > div {
+      background: #151d2f;
+      border-color: #29324a !important;
+    }
+    body[data-theme="dark"] #storyList h3,
+    body[data-theme="dark"] #storyFormTitle,
+    body[data-theme="dark"] #selectedStoryHeading,
+    body[data-theme="dark"] #chapterFormTitle {
+      color: #edf1fa;
+    }
+    body[data-theme="dark"] .import-btn { background: #6b67d8; }
+
+    @media (max-width: 1023px) {
+      #chapterPanel { position: static; }
+      main { padding: 20px 20px 40px !important; }
+    }
+    @media (max-width: 640px) {
+      .topbar { height: auto; }
+      .topbar-inner { padding: 12px 16px; align-items: flex-start; }
+      .brand-sub { display: none; }
+      .role-control { padding-left: 8px; }
+      .role-control label { display: none; }
+      #roleSwitcher { min-width: 0; width: 112px; }
+      #roleBadge { display: none; }
+      #alertBox { padding: 0 16px; }
+      main { padding: 16px !important; }
+      main section > div { padding: 18px !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/>
+            <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ZERO-CHAPTER</div>
+          <div class="brand-sub">Bảng điều khiển biên tập</div>
+        </div>
       </div>
 
-      <!-- Bộ chuyển đổi vai trò giả lập -->
-      <div class="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
-        <span class="text-sm text-slate-300">Vai trò hiện tại:</span>
-        <select id="roleSwitcher" class="bg-slate-700 text-white text-sm font-semibold px-3 py-1.5 rounded border border-slate-600 focus:outline-none focus:border-amber-400">
-          <option value="admin">admin (Toàn quyền quản trị)</option>
-          <option value="member">member (Chỉ xem - Test chặn Server)</option>
-        </select>
-        <span id="roleBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-          ADMIN
-        </span>
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="theme-toggle" title="Chuyển đổi giao diện" aria-label="Chuyển đổi giao diện">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <div class="role-control">
+          <label for="roleSwitcher">Vai trò</label>
+          <select id="roleSwitcher">
+            <option value="admin">Quản trị viên</option>
+            <option value="member">Thành viên</option>
+          </select>
+          <span id="roleBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ADMIN</span>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Khu vực thông báo (Toast) -->
-  <div id="alertBox" class="max-w-7xl mx-auto px-4 mt-4 hidden">
+  <div id="alertBox" class="hidden">
     <div id="alertContent" class="p-4 rounded-lg border font-medium text-sm flex justify-between items-center"></div>
   </div>
 
-  <!-- Nội dung chính -->
-  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-    <!-- CỘT TRÁI: QUẢN LÝ TRUYỆN & GÁN THỂ LOẠI -->
+  <main class="grid grid-cols-1 lg:grid-cols-12">
     <section class="lg:col-span-6 space-y-6">
       <!-- Form Thêm / Sửa Truyện -->
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
@@ -81,6 +371,21 @@
             Lưu Truyện
           </button>
         </form>
+      </div>
+
+      <!-- Nhập truyện từ nguồn API -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Nhập truyện từ nguồn</h2>
+            <p class="text-xs text-slate-500 mt-1">Kết nối API JSON hoặc URL dữ liệu truyện bên ngoài</p>
+          </div>
+          <span class="text-[10px] font-bold tracking-wider px-2 py-1 rounded-md bg-violet-50 text-violet-600">API</span>
+        </div>
+        <div class="import-box">
+          <input type="url" id="sourceApiUrl" placeholder="https://api.example.com/stories" />
+          <button type="button" id="importStoriesBtn" class="import-btn">Nhập truyện</button>
+        </div>
       </div>
 
       <!-- Danh sách Truyện -->
@@ -166,9 +471,9 @@
       box.classList.remove('hidden');
 
       if (type === 'error') {
-        content.className = 'p-4 rounded-lg border font-medium text-sm bg-red-50 border-red-300 text-red-800 flex justify-between items-center';
+        content.className = 'p-4 rounded-lg border font-medium text-sm bg-red-50 border-red-200 text-red-800 flex justify-between items-center';
       } else {
-        content.className = 'p-4 rounded-lg border font-medium text-sm bg-emerald-50 border-emerald-300 text-emerald-800 flex justify-between items-center';
+        content.className = 'p-4 rounded-lg border font-medium text-sm bg-emerald-50 border-emerald-200 text-emerald-800 flex justify-between items-center';
       }
 
       content.innerHTML = `
@@ -188,6 +493,45 @@
         badge.textContent = 'MEMBER';
         badge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
         showAlert('Đã chuyển sang vai trò MEMBER: Nếu thử Thêm/Sửa/Xóa, máy chủ sẽ chặn với lỗi 403!', 'error');
+      }
+    });
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      localStorage.setItem('zero-chapter-theme', theme);
+      const toggle = document.getElementById('themeToggle');
+      toggle.setAttribute('aria-label', theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+      toggle.title = theme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối';
+    }
+
+    const savedTheme = localStorage.getItem('zero-chapter-theme');
+    applyTheme(savedTheme || 'light');
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    document.getElementById('importStoriesBtn').addEventListener('click', async () => {
+      const sourceUrl = document.getElementById('sourceApiUrl').value.trim();
+      if (!sourceUrl) {
+        showAlert('Vui lòng nhập URL API nguồn truyện.', 'error');
+        return;
+      }
+
+      const button = document.getElementById('importStoriesBtn');
+      button.disabled = true;
+      button.textContent = 'Đang nhập...';
+      try {
+        const res = await apiRequest('/api/import-stories', {
+          method: 'POST',
+          body: JSON.stringify({ sourceUrl })
+        });
+        showAlert(res.message, 'success');
+        await loadStories();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Nhập truyện';
       }
     });
 
