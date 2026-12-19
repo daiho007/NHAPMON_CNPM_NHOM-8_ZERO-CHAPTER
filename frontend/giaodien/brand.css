@@ -1,0 +1,51 @@
+/* Logo PNG gốc có lề trắng rộng. Chỉ hiển thị phần chữ trong thanh điều hướng. */
+header .brand.zc-logo {
+ display:block;position:relative;overflow:hidden;flex:none;
+ width:128px;height:48px;padding:0;
+}
+header .brand.zc-logo img {
+ display:block;position:absolute;left:-6%;top:-92%;width:112%;height:auto;clip-path:inset(30% 0 36%);
+ filter:grayscale(1) contrast(1.5);
+}
+html[data-theme="cosmic"] header .brand.zc-logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:screen}
+@media(max-width:650px){
+ header .brand.zc-logo{width:110px;height:41px}
+}
+html:not([data-theme="cosmic"]) .zc-logo img{mix-blend-mode:multiply}
+.account,.zc-account{position:relative}
+#account-link[aria-expanded],.zc-account .user-pill{
+ display:flex;align-items:center;gap:8px;min-height:42px;padding:4px 12px 4px 5px;
+ border-radius:24px;border:1px solid var(--line,var(--border-color));
+ background:var(--paper,var(--bg-surface));color:var(--ink,var(--text-primary));cursor:pointer
+}
+#account-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#account-avatar,.zc-account .avatar-circle{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;
+ background:#12695e;color:white;font:600 14px "Be Vietnam Pro",sans-serif
+}
+#account-link[aria-expanded]::after,.zc-account .user-pill::after{
+ content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-3px 2px 0 0;flex:none
+}
+.zc-menu:not([hidden]){
+ display:grid;gap:3px;position:absolute;right:0;top:calc(100% + 9px);width:214px;
+ padding:7px;z-index:50;background:var(--paper,var(--bg-surface));border-radius:16px;
+ box-shadow:0 10px 36px #051b2233;border:1px solid var(--line,var(--border-color))
+}
+.zc-menu a,.zc-menu button{color:inherit;padding:12px;text-decoration:none;text-align:left;border:none;background:transparent;border-radius:10px;cursor:pointer;font:600 14px "Be Vietnam Pro",sans-serif}
+.zc-menu :is(button,a):hover{background:#80989422}
+.zc-menu #logoutBtn{color:#be2139}
+[data-theme="cosmic"] .zc-menu #logoutBtn{color:#ff969f}
+#logout:not([hidden]){
+ position:fixed;z-index:9;bottom:calc(20px + env(safe-area-inset-bottom));right:calc(22px + env(safe-area-inset-right));
+ display:flex;align-items:center;gap:8px;min-height:46px;background:#c62338;color:white;border:0;
+ border-radius:25px;box-shadow:0 6px 18px #81132436;font-size:14px;padding:12px 19px
+}
+#logout:not([hidden]):hover{background:#aa152a;transform:translateY(-2px)}
+body:has(#logout:not([hidden])) footer{padding-bottom:105px}
+@media(max-width:950px){
+ #account-link[aria-expanded]{margin-left:auto;width:fit-content}
+ #account-link[aria-expanded] #account-label{display:none}
+}
+@media(max-width:650px){
+ #logout:not([hidden]){right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 14px;font-size:13px}
+}
