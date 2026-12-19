@@ -146,7 +146,8 @@ function showError(title, desc) {
   errorCardEl.classList.remove("hidden");
 }
 
-function showReader(comicId, chapterIdx) {
+async function showReader(comicId, chapterIdx) {
+  const request = ++readerRequest;
   const comic = comics.find((item) => item.id === comicId);
   if (!comic) {
     showError("Không tìm thấy truyện", `Truyện với mã "${comicId}" không tồn tại.`);
@@ -163,6 +164,23 @@ function showReader(comicId, chapterIdx) {
     return;
   }
 
+  if (comic.remote && !chapter.pages) {
+    try {
+      const content=await loadJSON('/api/chapters/'+chapter.id)
+      if(request!==readerRequest)return
+      chapter.pages=[...(content.text?[content.text]:[]),...(content.pages||[]).map(url=>new URL(url,location.href).href)]
+    } catch {
+      if(request===readerRequest)showError("Không tải được chương", "Hãy thử lại sau.")
+      return
+    }
+  }
+  if (comic.remote || comic.demo) {
+    const url=new URL(location.href)
+    url.searchParams.set('comic',comic.id)
+    url.searchParams.set('chapter',chapter.id)
+    history.replaceState(null,'',url)
+  }
+  document.title=chapter.title+' · '+comic.title+' | ZeroChapter'
   currentComicId = comic.id;
   currentChapterIndex = chapterIdx;
   renderComicOptions();
@@ -235,6 +253,7 @@ function showReader(comicId, chapterIdx) {
 }
 
 function showDetail(comicId) {
+  ++readerRequest;
   const comic = comics.find((item) => item.id === comicId) || comics[0];
   currentComicId = comic.id;
   renderComicOptions();
@@ -245,10 +264,21 @@ function showDetail(comicId) {
   backReaderBtnEl.classList.remove("hidden");
   detailViewEl.classList.remove("hidden");
 
-  coverBoxEl.innerHTML = comic.cover
-    ? `<img src="${comic.cover}" alt="${comic.title || ""}" />`
-    : `<span>${comic.code || "TEST"}</span>`;
-
+  document.title=comic.title+' | ZeroChapter'
+  if(comic.remote||comic.demo){
+    const url=new URL(location.href)
+    url.searchParams.set('comic',comic.id)
+    url.searchParams.delete('chapter')
+    history.replaceState(null,'',url)
+    backReaderBtnEl.classList.toggle("hidden", !comic.chapters.length)
+  }
+  coverBoxEl.textContent=comic.title
+  if(comic.cover){
+    const img=new Image()
+    img.alt=comic.title
+    img.onload=()=>coverBoxEl.replaceChildren(img)
+    img.src=comic.cover
+  }
   comicTitleEl.textContent = comic.title || "Chưa có tiêu đề";
   comicAuthorEl.textContent = comic.author || "—";
   comicGenreEl.textContent = comic.genre || "—";
@@ -271,10 +301,12 @@ function showDetail(comicId) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chapter-item-btn";
-    btn.innerHTML = `
-      <span class="chapter-item-title">${chapter.title || `Chương ${idx + 1}`}</span>
-      <span class="chapter-item-meta">${(chapter.pages || []).length} trang →</span>
-    `;
+    const title=document.createElement('span')
+    title.className='chapter-item-title'
+    title.textContent=chapter.title||'Chương '+(idx+1)
+    const arrow=document.createElement('span')
+    arrow.textContent='Đọc →'
+    btn.append(title,arrow)
     btn.addEventListener("click", () => showReader(comic.id, idx));
     li.appendChild(btn);
     chapterListEl.appendChild(li);
@@ -362,20 +394,54 @@ prevChapterBottomEl.addEventListener("click", () => goStep(-1));
 nextChapterTopEl.addEventListener("click", () => goStep(1));
 nextChapterBottomEl.addEventListener("click", () => goStep(1));
 
-const paramComic = params.get("comic");
-const paramChapter = params.get("chapter");
-
-if (paramComic && !comics.some((item) => item.id === paramComic)) {
-  renderComicOptions();
-  showError("Không tìm thấy truyện", `Truyện với mã "${paramComic}" không tồn tại.`);
-} else if (paramChapter !== null) {
-  const idx = Number(paramChapter);
-  if (Number.isInteger(idx) && idx >= 0) {
-    showReader(currentComicId, idx);
-  } else {
-    renderComicOptions();
-    showError("Không tìm thấy chương", `Tham số chương "${paramChapter}" không hợp lệ.`);
-  }
-} else {
-  showReader(currentComicId, 0);
+let readerRequest=0
+const themeBtn=document.getElementById('readerTheme')
+function updateMode(){
+ const dark=zcAppearance.current()==='cosmic'
+ zcAppearance.apply(dark?'cosmic':'forest',false)
+ themeBtn.textContent=dark?'☀':'☾'
+ themeBtn.setAttribute('aria-pressed',String(dark))
 }
+themeBtn.onclick=()=>{
+ zcAppearance.apply(zcAppearance.current()==='cosmic'?'forest':'cosmic')
+ updateMode()
+}
+updateMode()
+window.addEventListener('storage',updateMode)
+window.addEventListener('pageshow',updateMode)
+async function loadJSON(path){
+ const res=await fetch(path,{credentials:'include',signal:AbortSignal.timeout(10000)})
+ if(!res.ok)throw Error(path)
+ return res.json()
+}
+async function openStory(){
+ const id=params.get('comic')
+ const requested=params.get('chapter')
+ if(!id||id.startsWith('test-')){
+  showReader(currentComicId,Number(requested||0))
+  return
+ }
+ if(!/^[1-9][0-9]*$/.test(id))throw Error()
+ const labels={HOAN_THANH:'Hoàn thành',DANG_TIEN_HANH:'Đang tiến hành',TAM_NGUNG:'Tạm ngưng'}
+ const demo=params.get('demo')==='1'
+ toggleImportBtnEl.hidden=true
+ backReaderBtnEl.textContent='Đọc truyện'
+ let source
+ if(demo)source=zcSamples
+ else{
+  const [story,chapters]=await Promise.all([loadJSON('/api/stories/'+id),loadJSON('/api/stories/'+id+'/chapters')])
+  source=[{...story,chapters}]
+ }
+ comics=source.map(b=>({
+  id:String(b.id),demo,remote:!demo,title:b.title,author:b.authors.join(', '),
+  genre:b.genres.join(', '),description:b.description,cover:b.cover,status:labels[b.status],
+  chapters:b.chapters.map((ch,i)=>demo?
+    {id:i+1,title:'Chương '+(i+1),pages:[ch]}:
+    {id:ch.id,title:ch.title||'Chương '+ch.number})
+ }))
+ const comic=comics.find(c=>c.id===id)
+ if(!comic)throw Error()
+ if(!requested)showDetail(id)
+ else showReader(id,comic.chapters.findIndex(c=>String(c.id)===requested))
+}
+openStory().catch(()=>showError('Không tải được truyện','Kiểm tra mã truyện hoặc kết nối máy chủ.'))
