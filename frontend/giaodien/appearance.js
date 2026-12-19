@@ -3,7 +3,7 @@ window.zcAppearance = (() => {
  function current(){
   const saved=localStorage.getItem('zc_theme')
   if(localStorage.zcTheme==='dark')return 'cosmic'
-  if(saved==='indigo'||saved==='forest')return saved
+  if(saved==='indigo'||saved==='forest')return 'forest'
   if(localStorage.zcTheme==='light')return 'forest'
   if(saved==='cosmic'||matchMedia('(prefers-color-scheme: dark)').matches)return 'cosmic'
   return 'forest'
@@ -20,3 +20,19 @@ window.zcAppearance = (() => {
  apply(current(),false)
  return {current,apply}
 })()
+
+function zcMenu(trigger,menu){
+ trigger.setAttribute('aria-controls',menu.id)
+ trigger.setAttribute('aria-expanded','false')
+ const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')}
+ trigger.onclick=e=>{
+  e.preventDefault()
+  menu.hidden=!menu.hidden
+  trigger.setAttribute('aria-expanded',String(!menu.hidden))
+ }
+ document.addEventListener('click',e=>{if(!trigger.contains(e.target))close()})
+ document.addEventListener('focusin',e=>{if(!trigger.contains(e.target)&&!menu.contains(e.target))close()})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!menu.hidden){close();trigger.focus()}
+ })
+}

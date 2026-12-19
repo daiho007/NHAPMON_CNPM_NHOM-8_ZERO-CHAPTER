@@ -11,7 +11,7 @@
        3 BẢNG MÀU GIAO DIỆN:
        1. forest  : Sáng Kem & Xanh rêu (Mặc định)
        2. indigo  : Sáng Trắng Xanh & Tím Indigo (Tông mới thêm)
-       3. cosmic  : Tối Không Gian Đêm (Dark Mode)
+       3. cosmic  : Tối (Dark Mode)
     ========================================================= */
     :root,
     [data-theme="forest"] {
@@ -711,7 +711,11 @@
       #headerUsername{display:none}
       .container>*{min-width:0}
     }
-    @media(max-width:400px){.header-actions .user-pill{display:none}}
+    @media(max-width:400px){.header-actions .user-pill{padding:4px}}
+    .theme-grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+    [data-theme="cosmic"]{color-scheme:dark;--bg-input:#101919;--bg-elevated:#243734;--text-secondary:#bfd3cf;--text-muted:#aec8c2;--accent-soft:#24413c;--accent-hover:#aeecdf}
+    .swatch-cosmic{background:linear-gradient(135deg,#101919 50%,#85dfcc 50%)}
+    .swatch-forest{background:linear-gradient(135deg,#fafaf7 50%,#12695e 50%)}
   </style>
 <link rel="stylesheet" href="../giaodien/brand.css">
 <script src="../giaodien/appearance.js"></script>
@@ -727,14 +731,21 @@
     </div>
 
     <div class="header-actions">
-      <button class="icon-btn" id="cycleThemeBtn" title="Đổi nhanh màu giao diện">🎨</button>
+      <button class="icon-btn" id="cycleThemeBtn" aria-label="Chế độ tối">☾</button>
       <button class="icon-btn" id="notifBtn" title="Thông báo">
         🔔
         <span class="notif-badge" id="notifCount">1</span>
       </button>
-      <div class="user-pill" id="headerUserPill">
-        <div class="avatar-circle" id="headerAvatar">H</div>
-        <span id="headerUsername">Khách</span>
+      <div class="zc-account">
+        <button type="button" class="user-pill" id="headerUserPill" aria-label="Menu tài khoản">
+          <span class="avatar-circle" id="headerAvatar">Z</span>
+          <span id="headerUsername">Khách</span>
+        </button>
+        <div class="zc-menu" hidden id="user-menu">
+          <a href="../giaodien/index.html">Trang chủ</a>
+          <a href="../giaodien/index.html#fav">Truyện yêu thích</a>
+          <button type="button" id="logoutBtn" hidden>Đăng xuất</button>
+        </div>
       </div>
     </div>
   </header>
@@ -788,12 +799,7 @@
             </button>
           </li>
         </ul>
-        <button type="button"
-        id="logoutBtn"
-        class="btn btn-outline"
-        style="width: 100%; margin-top: 15px; color: #dc2626; border-color: #dc2626;">
-    Đăng xuất
-</button>
+
       </div>
     </aside>
 
@@ -809,28 +815,21 @@
       <section class="tab-panel active" id="tab-account">
         <!-- Theme Picker Card -->
         <div class="card">
-          <div class="section-title">🎨 Giao diện &amp; Bảng màu</div>
-          <p class="muted-text">Chọn phong cách màu sắc hiển thị cho không gian đọc truyện ZeroChapter.</p>
+          <div class="section-title">Giao diện</div>
+          <p class="muted-text">Áp dụng cho trang chủ, hồ sơ và trang đọc truyện.</p>
           <div class="theme-grid">
             <button class="theme-option active" data-theme-choice="forest">
               <span class="theme-swatch swatch-forest"></span>
               <div>
-                <div style="font-weight: 700; font-size: 13.5px;">Kem &amp; Xanh rêu</div>
+                <div style="font-weight: 700; font-size: 13.5px;">Sáng</div>
                 <div style="font-size: 12px; color: var(--text-muted);">Dịu mắt, cổ điển</div>
-              </div>
-            </button>
-            <button class="theme-option" data-theme-choice="indigo">
-              <span class="theme-swatch swatch-indigo"></span>
-              <div>
-                <div style="font-weight: 700; font-size: 13.5px;">Trắng Sáng &amp; Indigo</div>
-                <div style="font-size: 12px; color: var(--text-muted);">Hiện đại, thanh thoát</div>
               </div>
             </button>
             <button class="theme-option" data-theme-choice="cosmic">
               <span class="theme-swatch swatch-cosmic"></span>
               <div>
-                <div style="font-weight: 700; font-size: 13.5px;">Tối Không Gian Đêm</div>
-                <div style="font-size: 12px; color: var(--text-muted);">Đọc ban đêm (Dark)</div>
+                <div style="font-weight: 700; font-size: 13.5px;">Tối</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Đọc ban đêm</div>
               </div>
             </button>
           </div>

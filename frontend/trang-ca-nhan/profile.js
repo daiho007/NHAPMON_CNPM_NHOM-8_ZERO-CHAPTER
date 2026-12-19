@@ -24,11 +24,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const logoutBtn = document.getElementById("logoutBtn");
 
+zcMenu(document.getElementById("headerUserPill"),document.getElementById("user-menu"));
 if (logoutBtn) {
 
     logoutBtn.hidden = !currentUser;
 
-    logoutBtn.addEventListener("click", function () {
+    logoutBtn.addEventListener("click", async function () {
 
         const confirmed = confirm(
             "Bạn có chắc chắn muốn đăng xuất không?"
@@ -36,6 +37,12 @@ if (logoutBtn) {
 
         if (confirmed) {
 
+            if(currentUser?.source==="api"){
+              try{
+                const res=await fetch("/api/auth/logout",{method:"POST",credentials:"include"});
+                if(!res.ok && res.status!==401)throw Error();
+              }catch{return showToast("Không đăng xuất được. Hãy thử lại.")}
+            }
             sessionStorage.removeItem("zerochapter_current_user");
 
             window.location.replace("../giaodien/index.html");
@@ -137,6 +144,9 @@ const state = {
   function applyTheme(themeName,save=true) {
     state.theme = themeName;
     zcAppearance.apply(themeName,save);
+    const toggle=document.getElementById("cycleThemeBtn");
+    toggle.textContent=themeName==="cosmic"?"☀":"☾";
+    toggle.setAttribute("aria-pressed",String(themeName==="cosmic"));
 
     document.querySelectorAll(".theme-option").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.themeChoice === themeName);
@@ -152,16 +162,16 @@ const state = {
       const chosen = btn.dataset.themeChoice;
       applyTheme(chosen);
       const labelMap = {
-        forest: "Kem & Xanh rêu",
+        forest: "Sáng",
         indigo: "Trắng Sáng & Indigo",
-        cosmic: "Tối Không Gian Đêm"
+        cosmic: "Tối"
       };
       showToast(`Đã chuyển sang giao diện: ${labelMap[chosen]}`);
     });
   });
 
   document.getElementById("cycleThemeBtn").addEventListener("click", () => {
-    const order = ["forest", "indigo", "cosmic"];
+    const order = ["forest", "cosmic"];
     const nextTheme = order[(order.indexOf(state.theme) + 1) % order.length];
     applyTheme(nextTheme);
     showToast("Đã đổi bảng màu giao diện!");
