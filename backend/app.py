@@ -1,18 +1,27 @@
 
 import os
+
+from routes.auth.auth import auth_bp
+from pathlib import Path
+from dotenv import load_dotenv
 from flask import Flask
 from flask_cors import CORS
-from dotenv import load_dotenv
 
+# Đọc cấu hình từ file .env
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+# Import các module sau khi nạp môi trường
+from database.supabase_client import get_supabase
 from routes.health import health_bp
 
 
-# Đọc cấu hình từ file .env
-load_dotenv()
-
 app = Flask(__name__)
 
-# Cấu hình CORS để frontend có thể gọi API
+# Đưa Supabase client vào Flask application
+app.extensions["supabase"] = get_supabase()
+
+# Cấu hình CORS
 CORS(
     app,
     resources={
@@ -25,8 +34,9 @@ CORS(
     }
 )
 
-# Đăng ký API kiểm tra trạng thái backend
+# Đăng ký API
 app.register_blueprint(health_bp)
+app.register_blueprint(auth_bp)
 
 
 @app.route("/")
