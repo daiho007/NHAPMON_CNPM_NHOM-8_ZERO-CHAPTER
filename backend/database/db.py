@@ -1,45 +1,42 @@
 
-import sqlite3
-from flask import current_app, g
+import os
+from supabase import create_client, Client
 
 
-def get_db():
-    """Lấy kết nối database hiện tại."""
-    if "db" not in g:
-        db_path = current_app.config["DATABASE"]
-
-        g.db = sqlite3.connect(db_path)
-        g.db.row_factory = sqlite3.Row
-
-        # Bật kiểm tra khóa ngoại
-        g.db.execute("PRAGMA foreign_keys = ON")
-
-    return g.db
+# Biến lưu kết nối Supabase
+supabase: Client | None = None
 
 
-def close_db(e=None):
-    """Đóng kết nối database."""
-    db = g.pop("db", None)
+def init_supabase():
+    """
+    Khởi tạo kết nối đến Supabase.
+    """
+    global supabase
 
-    if db is not None:
-        db.close()
+    supabase_url = os.getenv("SUPABASE_URL")
+    supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
+    if not supabase_url or not supabase_key:
+        raise RuntimeError(
+            "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY "
+            "in environment variables."
+        )
 
-def init_db():
-    """Khởi tạo các bảng từ file schema.sql."""
-    db = get_db()
-
-    schema_path = (
-        current_app.root_path
-        + "/database/schema.sql"
+    supabase = create_client(
+        supabase_url,
+        supabase_key
     )
 
-    with open(schema_path, "r", encoding="utf-8") as file:
-        db.executescript(file.read())
-
-    db.commit()
+    return supabase
 
 
-def init_app(app):
-    """Đăng ký chức năng đóng kết nối với Flask."""
-    app.teardown_appcontext(close_db)
+def get_supabase():
+    """
+    Lấy kết nối Supabase hiện tại.
+    """
+    global supabase
+
+    if supabase is None:
+        return init_supabase()
+
+    return supabase
